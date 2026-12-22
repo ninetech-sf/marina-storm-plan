@@ -1,24 +1,30 @@
 # Holdfast
 
-**Hurricane plans for marinas.** When a storm is coming, a marina has a day or two to reach every boat owner, find out who is leaving, check that the rest are secured, and move the most exposed boats somewhere safer. Holdfast puts that whole plan on one live map, in English and Spanish.
+**Hurricane plans for marinas.** When a storm is coming, a marina has a day or two to reach every boat owner, find out who is leaving, check that the rest are secured, and move the most exposed boats somewhere safer. Holdfast puts that whole plan on one live map, in English, Spanish, Portuguese, French and Chinese.
 
 Built by Ninetech for the AWS **Amplify Your Ideas** competition, Social Good category.
 
-**Try it:** https://preview-au4u--marina-storm-plan.amplify.app (no sign-up; the first visit after a quiet period can take a few seconds)
+**Try it:** https://marina-storm-plan.amplify.app (no sign-up; the first visit after a quiet period can take a few seconds)
 
 ## Two-minute tour
 
-1. Select **Try the demo marina**. You get your own private marina with 24 slips and 16 fictional boats.
+1. Select **Try the demo marina**. You get your own private marina with 128 slips and 84 fictional boats.
 2. **Activate the plan.** Every boat gets a private page for its owner.
 3. **Simulate owner replies** to see the map fill in. This calls the same function as the real owner page.
 4. **Suggest moves**, then approve or reject each one. Nothing changes until a person approves.
-5. Select a boat and **open its owner page**. Answer it as the owner would, on a phone if you like, then return to the board.
+5. See **when the moves must start** for your number of crews, and print the work sheet.
+6. Select a boat and **open its owner page**. Answer it as the owner would, on a phone if you like, then return to the board.
+7. Open **History** for the last storm: who was safe in time, how fast owners answered, who approved each move.
+
+To use it for a real marina, select **Use it for your marina** and sign in with a code sent to your email.
 
 ## What it does
 
-- **Owners** open a private link, choose to stay or leave, work through a checklist for that choice, and sign. No account needed. If the connection drops, the page says the change was not saved.
-- **The marina** sees who is ready, in progress, silent or gone, who to call first, and which boats have no safer slip that fits.
-- **The planner** ([`relocation.ts`](src/lib/relocation.ts)) looks for an open, less exposed slip that fits each boat's length, beam and draft. The most exposed boats choose first, then the longest, because they have the fewest options. It picks the most protected slip, then the tightest fit, so large slips stay free. It is a plain, predictable rule: the same marina always gives the same answer.
+- **Owners** open a private link in their language, choose to stay or leave, work through a checklist for that choice, and sign. No account needed. If the connection drops, the page says the change was not saved.
+- **The marina** sees who is ready, in progress, silent or gone, who to call first, and which boats have no safer slip that fits. It can send each link by WhatsApp and keep photos from before and after the storm, which the owner can save for insurance.
+- **Your own map.** Upload a plan of the marina, as an image or PDF, and draw each dock on top of it. Or describe the docks and Holdfast draws the map.
+- **The planner** ([`relocation.ts`](src/lib/relocation.ts)) finds the best set of moves for the whole marina at once: open, less exposed slips that fit each boat's length, beam and draft. It is exact, not a guess: tests compare it with every possible answer on 300 random marinas. The same marina always gives the same plan.
+- **Active storms** come from the US National Hurricane Center feed, with a link to the official advisory.
 
 ## How it is built
 
@@ -28,6 +34,8 @@ Built by Ninetech for the AWS **Amplify Your Ideas** competition, Social Good ca
 | Hosting, database, sign-in, data API | AWS Amplify Gen 3, on the free plan |
 | Map | Hand-written SVG, drawn from slip and boat measurements in the database |
 
+PDF plans are read in the browser with PDF.js; the file itself is never uploaded.
+
 The rules live in Postgres, not in the browser:
 
 - Row level security lets a member read only their own marina. Browsers get no direct write access to any table.
@@ -35,11 +43,13 @@ The rules live in Postgres, not in the browser:
 - An owner link carries a 64-character random token and opens one boat's plan only. Those pages are not indexed and send no referrer.
 - Each visitor to the demo gets a separate marina, so nobody sees or changes another visitor's data.
 
+[SECURITY.md](SECURITY.md) lists each risk with the test that covers it.
+
 ```
 migrations/          tables, access rules, functions, demo marina
 src/lib/             planner, board logic, data access (unit tests alongside)
 src/components/      map, dashboard, owner page
-src/i18n/            English and Spanish text, typed so neither can miss a key
+src/i18n/            text in five languages, typed so none can miss a key
 tests/db/            access and business rules, tested through the data API
 ```
 
@@ -69,9 +79,11 @@ To deploy to a preview environment: `aws amplifygen3 deploy -e preview`.
 
 ## Limits
 
-- Only demo marinas exist today. Registering a real marina is not built yet.
+- The Portuguese, French and Chinese texts have not been reviewed by native speakers yet.
+- A marina's docks cannot be edited after it is created; delete it and draw it again.
+- Sign-in codes are limited by the free plan to 100 emails a day.
 - The board refreshes every 15 seconds while it is open; it is not instant.
-- Holdfast sends no messages. The marina calls owners or shares their links.
+- Holdfast sends no messages. The marina calls owners or shares their links, by WhatsApp or any other way.
 - Slip exposure is set by the marina, not calculated from a forecast.
 - Holdfast helps organize preparation. Always follow official warnings and evacuation orders.
 

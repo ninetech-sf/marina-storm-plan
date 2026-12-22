@@ -65,10 +65,8 @@ h1, h2, h3 { text-wrap: balance; }
 
 .run-sheet { display: none; }
 @media print {
-  body:has(.run-sheet) * { visibility: hidden; }
-  .run-sheet, .run-sheet * { visibility: visible !important; }
-  .run-sheet { display: block; position: absolute; inset: 0 0 auto; font-size: 10pt; color: #000; background: #fff; }
-  .screen-only { display: none !important; }
+  :has(> .run-sheet) > * { display: none; }
+  .run-sheet { display: block !important; font-size: 10pt; color: #000; background: #fff; }
   .run-sheet h1 { font-size: 18pt; font-weight: 800; }
   .run-sheet h2 { margin: 14pt 0 4pt; font-size: 13pt; font-weight: 700; }
   .run-sheet table { width: 100%; border-collapse: collapse; }

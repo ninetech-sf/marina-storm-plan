@@ -3,7 +3,7 @@ import { boardBoats, callOrder, countStates, freeSlips, plannerInput, timeLeft, 
 import { planRelocation, type Exposure } from "./relocation";
 
 const slip = (id: string, exposure: Exposure): SlipRow => ({
-  id, code: id, exposure, length_ft: 45, beam_ft: 15, depth_ft: 8, map_x: 0, map_y: 0, map_width: 80, map_height: 70,
+  id, code: id, exposure, length_ft: 45, beam_ft: 15, depth_ft: 8, map_x: 0, map_y: 0, map_width: 80, map_height: 70, map_rotation: 0,
 });
 const boat = (id: string, slip_id: string | null, length_ft = 36): BoatRow => ({
   id, name: id, slip_id, length_ft, beam_ft: 12, draft_ft: 5, owner_name: "Ana", owner_phone: null, owner_lang: "es",

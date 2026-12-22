@@ -71,7 +71,7 @@ export function Dashboard({ lang }: { lang: Lang }) {
 
   const { marina, slips, boats, moves, storm } = board;
   const own = marina.owner_id !== null;
-  const { width } = mapSize(slips);
+  const width = board.plan ? 1000 : mapSize(slips).width;
   const boat = boats.find((b) => b.id === selected);
   const suggest = () => run(async () => {
     const input = plannerInput(slips, boats, moves);
@@ -122,8 +122,8 @@ export function Dashboard({ lang }: { lang: Lang }) {
           <section ref={map} className={`panel min-w-0 scroll-mt-4 overflow-hidden ${wide ? "lg:col-span-2" : ""}`}>
             <div className="relative">
               <div className="overflow-x-auto">
-                <div style={{ minWidth: width * 0.62 }}>
-                  <MarinaMap lang={lang} slips={slips} boats={boats} moves={moves} calm={!storm} selected={selected} onSelect={setSelected} />
+                <div style={{ minWidth: board.plan ? 860 : width * 0.62 }}>
+                  <MarinaMap lang={lang} plan={board.plan} slips={slips} boats={boats} moves={moves} calm={!storm} selected={selected} onSelect={setSelected} />
                 </div>
               </div>
               {boat && (
@@ -138,7 +138,7 @@ export function Dashboard({ lang }: { lang: Lang }) {
             </div>
             {storm && <div className="border-t border-line px-4 py-3"><MapLegend lang={lang} /></div>}
           </section>
-          <div ref={panels} className={`min-w-0 scroll-mt-4 space-y-5 ${wide ? (storm ? "" : `order-first ${own ? "" : "lg:col-span-2"}`) : `xl:col-start-2 xl:row-span-2 xl:row-start-1 ${storm ? "" : "max-xl:order-first"}`}`}>
+          <div ref={panels} className={`min-w-0 scroll-mt-4 space-y-5 ${wide ? (storm ? "" : "order-first lg:col-span-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0 *:only:col-span-2") : `xl:col-start-2 xl:row-span-2 xl:row-start-1 ${storm ? "" : "max-xl:order-first"}`}`}>
             {!storm && boats.length > 0 && (
               <StormForm lang={lang} example={!own} busy={busy} onActivate={(name, at) => run(async () => {
                 setSuggested(false);

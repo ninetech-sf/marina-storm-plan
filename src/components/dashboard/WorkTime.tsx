@@ -20,7 +20,7 @@ export function WorkTime({ lang, moves, arrivesAt, now, timezone }: {
     <div className={`mt-4 rounded-xl p-4 ${late ? "bg-alert-50" : "bg-water-50"}`}>
       <p role="status"><strong className="block text-lg">{late ? t.late : t.startBy(when)}</strong>
         {t.takes(moves, Math.floor(minutes / 60), minutes % 60, MARGIN_HOURS)}</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-3 grid grid-cols-2 items-end gap-2">
         <label className="text-sm font-semibold">{t.crews}
           <select className="field mt-1 w-full text-base" value={crews} onChange={(e) => setCrews(Number(e.target.value))}>
             {CREWS.map((n) => <option key={n}>{n}</option>)}

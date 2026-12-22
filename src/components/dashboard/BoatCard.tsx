@@ -37,7 +37,6 @@ export function BoatCard({ lang, boat, busy, share, onDepart, onRemove, onClose 
         ))}
       </dl>
       {plan?.signed_name && <p className="mt-3 text-sm">{t.signed(plan.signed_name)}</p>}
-      {plan && !plan.departed_at && <StaffPhotos lang={lang} plan={plan.id} />}
       <div className="mt-4 flex flex-wrap gap-2">
         {path && (
           <>
@@ -63,6 +62,7 @@ export function BoatCard({ lang, boat, busy, share, onDepart, onRemove, onClose 
         {onRemove && <button className="btn text-alert-ink" disabled={busy} onClick={onRemove}>{dicts[lang].fleet.remove}</button>}
         <button className="btn" onClick={onClose}>{t.close}</button>
       </div>
+      {plan && !plan.departed_at && <StaffPhotos lang={lang} plan={plan.id} />}
     </section>
   );
 }

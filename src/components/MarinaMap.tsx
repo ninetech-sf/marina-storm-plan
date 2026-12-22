@@ -1,5 +1,6 @@
 import type { BoardBoat, MoveRow, SlipRow } from "@/lib/board";
 import { mapSize } from "@/lib/layout";
+import type { MarinaPlan } from "@/lib/marinaPlan";
 import { dicts, type Lang } from "@/i18n";
 import { Boat, LOOK } from "./Boat";
 
@@ -15,16 +16,23 @@ type Props = {
   calm?: boolean;
   selected?: string | null;
   onSelect?: (boatId: string) => void;
+  /** Drawn on the marina's own plan instead of our water, land and docks. */
+  plan?: MarinaPlan | null;
+  /** Drawn on top, in map units. */
+  children?: React.ReactNode;
 };
 
-export function MarinaMap({ lang, slips, boats, moves = [], label, calm, selected, onSelect }: Props) {
+export function MarinaMap({ lang, slips, boats, moves = [], label, calm, selected, onSelect, plan, children }: Props) {
   const t = dicts[lang];
   const docks = Map.groupBy(slips, (s) => s.code[0]);
   const dockX = new Map([...docks].map(([dock, group]) => [dock, Math.min(...group.map((s) => s.map_x)) + group[0].map_width]));
   const dockEnd = new Map([...docks].map(([dock, group]) => [dock, Math.max(...group.map((s) => s.map_y + s.map_height)) + 42]));
-  const { width, height } = mapSize(slips);
+  const { width, height } = plan ? { width: 1000, height: plan.height } : mapSize(slips);
   // The background is drawn for 1000 × 540: land stays left, open water stays right, and both stretch down.
   const tall = height / 540;
+  // The breakwater stands right before the first exposed dock.
+  const exposed = slips.filter((s) => s.exposure === 3).map((s) => s.map_x);
+  const sea = exposed.length ? Math.min(...exposed) - 720 : width - 700;
   const slipById = new Map(slips.map((s) => [s.id, s]));
   const boatIn = new Map(boats.map((b) => [b.slip_id, b]));
   const active = moves.filter((m) => m.status === "proposed" || m.status === "approved");
@@ -38,9 +46,10 @@ export function MarinaMap({ lang, slips, boats, moves = [], label, calm, selecte
           <path d="M0 0L10 5L0 10Z" className="fill-primary" />
         </marker>
       </defs>
-      <path transform={`translate(${width - 1000} 0) scale(1 ${tall})`} d="M660 0C630 170 690 360 640 540H1000V0Z" className="fill-water-deep" />
+      {plan ? <image href={`data:image/jpeg;base64,${plan.image}`} width={width} height={height} preserveAspectRatio="none" /> : <>
+      <path transform={`translate(${sea} 0) scale(1 ${tall})`} d="M660 0C630 170 690 360 640 540H3000V0Z" className="fill-water-deep" />
       <path transform={`scale(1 ${tall})`} d="M0 0H640C520 30 300 24 180 52C84 78 62 170 52 280C44 380 36 470 58 540H0Z" className="fill-land stroke-land-line" strokeWidth="1.5" />
-      <path transform={`translate(${width - 1000} 0) scale(1 ${tall})`} d="M646 4C680 60 692 92 694 150M692 400C686 460 670 500 652 536" className="stroke-land-line" strokeWidth="15" strokeLinecap="round" fill="none" />
+      <path transform={`translate(${sea} 0) scale(1 ${tall})`} d="M646 4C680 60 692 92 694 150M692 400C686 460 670 500 652 536" className="stroke-land-line" strokeWidth="15" strokeLinecap="round" fill="none" />
       <g className="drift stroke-paper" strokeWidth="4" strokeLinecap="round" fill="none">
         {[74, 270, 500].map((y) => <path key={y} d={`M${width - 20} ${y * tall}q-13-11-26 0t-26 0`} />)}
       </g>
@@ -55,6 +64,7 @@ export function MarinaMap({ lang, slips, boats, moves = [], label, calm, selecte
           <text x={x + 8} y={dockEnd.get(dock)! + 24} fontSize="19" textAnchor="middle" className="fill-ink font-extrabold">{dock}</text>
         </g>
       ))}
+      </>}
 
       {slips.map((slip) => {
         const boat = boatIn.get(slip.id);
@@ -62,8 +72,10 @@ export function MarinaMap({ lang, slips, boats, moves = [], label, calm, selecte
         const state = calm ? "calm" : boat?.state;
         const look = boat && LOOK[state!];
         const isSelected = !!boat && selected === boat.id;
-        const length = boat ? 72 * (boat.length_ft / slip.length_ft) : 0;
-        const bowLeft = slip.map_x < dockX.get(slip.code[0])!;
+        const [w, h] = [slip.map_width, slip.map_height];
+        const bowLeft = !plan && slip.map_x < dockX.get(slip.code[0])!;
+        const type = Math.min(1, Math.max(0.5, h / 34));
+        const thin = Math.min(1, Math.max(0.4, h / 60));
         return (
           <g key={slip.id} transform={`translate(${x} ${y})`}
             {...(boat && onSelect && {
@@ -76,15 +88,15 @@ export function MarinaMap({ lang, slips, boats, moves = [], label, calm, selecte
                 onSelect(boat.id);
               },
             })}>
-            <rect x="-38" y="-33" width="76" height="66" rx="6"
-              strokeWidth={isSelected ? 4 : 1.6} strokeDasharray={boat ? undefined : "6 5"}
+            <rect x={-w * 0.475} y={-h * 0.47} width={w * 0.95} height={h * 0.94} rx={6 * thin} transform={`rotate(${slip.map_rotation})`}
+              strokeWidth={(isSelected ? 4 : 1.6) * thin} strokeDasharray={boat ? undefined : "6 5"}
               className={isSelected ? "fill-paper stroke-primary" : targets.has(slip.id) ? "fill-primary-50 stroke-primary" : look?.slip ?? "fill-paper/45 stroke-focus"} />
             {boat && (
-              <g transform={bowLeft ? "scale(-1 1)" : undefined}>
-                <Boat state={state!} length={length} beam={Math.min(56, 1.7 * length * (boat.beam_ft / boat.length_ft))} />
+              <g transform={`rotate(${slip.map_rotation + (bowLeft ? 180 : 0)})`}>
+                <Boat state={state!} length={w * 0.9 * (boat.length_ft / slip.length_ft)} beam={h * 0.8 * (boat.beam_ft / slip.beam_ft)} />
               </g>
             )}
-            <text y="6" fontSize="17" textAnchor="middle" strokeWidth="4.5" paintOrder="stroke" strokeLinejoin="round"
+            <text y={6 * type} fontSize={17 * type} textAnchor="middle" strokeWidth={4.5 * type} paintOrder="stroke" strokeLinejoin="round"
               className={`font-extrabold ${look?.code ?? "fill-ink stroke-paper/60"}`}>{slip.code}</text>
           </g>
         );
@@ -93,15 +105,18 @@ export function MarinaMap({ lang, slips, boats, moves = [], label, calm, selecte
       {active.map((m) => {
         const from = center(slipById.get(m.from_slip_id)!);
         const to = center(slipById.get(m.to_slip_id)!);
-        const d = `M${from.x - 20} ${from.y - 28}Q${(from.x + to.x) / 2} ${Math.min(from.y, to.y) - 84} ${to.x + 26} ${to.y - 16}`;
+        // Small slips get thinner, flatter arrows, so the codes stay readable.
+        const k = Math.min(1, slipById.get(m.from_slip_id)!.map_height / 60);
+        const d = `M${from.x - 20 * k} ${from.y - 28 * k}Q${(from.x + to.x) / 2} ${Math.min(from.y, to.y) - 84 * k} ${to.x + 26 * k} ${to.y - 16 * k}`;
         return (
           <g key={m.id} fill="none" pointerEvents="none" strokeLinecap="round">
-            <path d={d} className="stroke-paper/80" strokeWidth="8" />
-            <path d={d} className="stroke-primary" strokeWidth="4" markerEnd="url(#arrow)"
-              strokeDasharray={m.status === "proposed" ? "3 9" : undefined} />
+            <path d={d} className="stroke-paper/80" strokeWidth={4 + 4 * k} />
+            <path d={d} className="stroke-primary" strokeWidth={2 + 2 * k} markerEnd="url(#arrow)"
+              strokeDasharray={m.status === "proposed" ? `3 ${5 + 4 * k}` : undefined} />
           </g>
         );
       })}
+      {children}
     </svg>
   );
 }

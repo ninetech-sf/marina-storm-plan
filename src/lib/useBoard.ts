@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { backend, errorCode } from "./backend";
+import { backend, call, errorCode } from "./backend";
+import type { MarinaPlan } from "./marinaPlan";
 import { boardBoats, type BoardBoat, type BoatRow, type MoveRow, type PlanRow, type SlipRow } from "./board";
 
 export type Storm = { id: string; name: string; arrives_at: string };
@@ -11,6 +12,7 @@ export type Board = {
   boats: BoardBoat[];
   moves: MoveRow[];
   storm: Storm | null;
+  plan: MarinaPlan | null;
   loadedAt: number;
 };
 const REFRESH_MS = 15_000;
@@ -20,6 +22,15 @@ async function rows<T>(query: PromiseLike<Result>): Promise<T[]> {
   const { data, error, status } = await query;
   if (error) throw new Error(status === 0 ? "offline" : error.message);
   return data as T[];
+}
+
+/** The plan is heavy and never changes, so one visit reads it once. */
+const plans = new Map<string, Promise<MarinaPlan | null>>();
+function planOf(marina: string) {
+  const known = plans.get(marina) ?? call<MarinaPlan | null>("get_marina_plan", { p_marina: marina });
+  plans.set(marina, known);
+  known.catch(() => plans.delete(marina));
+  return known;
 }
 
 async function load(): Promise<Board | null> {
@@ -33,13 +44,13 @@ async function load(): Promise<Board | null> {
     rows<Storm>(db.from("storms").select("id,name,arrives_at").eq("status", "active")),
   ]);
   if (!marina) return null;
-  const [plans, moves] = storm
+  const [boatPlans, moves] = storm
     ? await Promise.all([
         rows<PlanRow>(db.from("boat_plans").select("*").eq("storm_id", storm.id)),
         rows<MoveRow>(db.from("boat_moves").select("*").eq("storm_id", storm.id).order("created_at")),
       ])
     : [[], []];
-  return { marina, slips, boats: boardBoats(slips, boats, plans), moves, storm: storm ?? null, loadedAt: Date.now() };
+  return { marina, slips, boats: boardBoats(slips, boats, boatPlans), moves, plan: marina.owner_id ? await planOf(marina.id) : null, storm: storm ?? null, loadedAt: Date.now() };
 }
 
 /** undefined while loading, null without a session. Refreshes only while the tab is visible. */

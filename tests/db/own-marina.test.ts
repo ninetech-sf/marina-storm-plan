@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { anon, auth, newEmail, removeUser, requestCode, signInByCode, signUp, type Api, type Row } from "./api";
+import { anon, auth, newEmail, removeUser, requestCode, signInByCode, signUp, stillSignedIn, type Api, type Row } from "./api";
 import { layoutDocks, type Dock } from "../../src/lib/layout";
 
 const dock = (over: Row = {}) => ({ slips: 6, length_ft: 45, beam_ft: 15, depth_ft: 8, exposure: 1, ...over });
@@ -35,11 +35,14 @@ describe("signing in with an emailed code", () => {
   it("locks out whoever registered someone else's email with a password first", async () => {
     const email = newEmail("victim");
     const password = "attacker-password-1";
-    expect((await auth("sign-up/email", { email, password, name: "Attacker" })).ok).toBe(true);
+    const registered = await auth("sign-up/email", { email, password, name: "Attacker" });
+    expect(registered.ok).toBe(true);
+    expect(await stillSignedIn(registered)).toBe(true);
     const victim = await signInByCode(email);
     try {
       expect((await create(victim)).error).toBeUndefined();
       expect((await auth("sign-in/email", { email, password })).ok).toBe(false);
+      expect(await stillSignedIn(registered)).toBe(false);
     } finally {
       removeUser(victim);
     }

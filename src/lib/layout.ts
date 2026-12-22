@@ -16,7 +16,7 @@ export function layoutDocks(docks: Dock[]): SlipRow[] {
     return Array.from({ length: dock.slips }, (_, n) => ({
       id: `${i}-${n}`, code: `${String.fromCharCode(65 + i)}${n + 1}`,
       length_ft: dock.length_ft, beam_ft: dock.beam_ft, depth_ft: dock.depth_ft, exposure: dock.exposure,
-      map_x: 100 + place * spacing + (n >= perSide ? 96 : 0), map_y: 120 + (n % perSide) * 90, map_width: 80, map_height: 70,
+      map_x: 100 + place * spacing + (n >= perSide ? 96 : 0), map_y: 120 + (n % perSide) * 90, map_width: 80, map_height: 70, map_rotation: 0,
     }));
   });
 }

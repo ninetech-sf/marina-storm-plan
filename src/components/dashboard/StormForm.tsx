@@ -26,7 +26,7 @@ export function StormForm({ lang, busy, example, onActivate }: {
         className="field mt-1 w-full text-base" />
       <fieldset className="mt-5">
         <legend className="font-semibold">{t.arrivesIn}</legend>
-        <div className="mt-1 grid grid-cols-2 gap-2">
+        <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {HOURS.map((h) => (
             <label key={h} className="choice flex min-h-11 items-center justify-center font-semibold">
               <input type="radio" name="hours" className="sr-only" checked={hours === h} onChange={() => setHours(h)} />

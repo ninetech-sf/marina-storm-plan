@@ -3,7 +3,7 @@ import type { Exposure, Boat as PlannerBoat, Slip as PlannerSlip } from "./reloc
 
 export type SlipRow = {
   id: string; code: string; length_ft: number; beam_ft: number; depth_ft: number; exposure: Exposure;
-  map_x: number; map_y: number; map_width: number; map_height: number;
+  map_x: number; map_y: number; map_width: number; map_height: number; map_rotation: number;
 };
 export type BoatRow = {
   id: string; name: string; length_ft: number; beam_ft: number; draft_ft: number; slip_id: string | null;

@@ -6,12 +6,12 @@ export type PastStorm = {
   moves: { id: string; boat: string; from: string; to: string; status: MoveRow["status"]; decided_by: string | null; decided_at: string | null; done_at: string | null }[];
 };
 
-/** Safe means ready in its slip or gone before the storm. Only finished storms count for that rate. */
+/** Safe means ready in its slip or gone before the storm. Only finished storms count for the rate and the time. */
 export function stormTotals(storms: PastStorm[]) {
   const finished = storms.filter((s) => s.closed_at);
   const boats = finished.reduce((n, s) => n + s.boats, 0);
   const safe = finished.reduce((n, s) => n + s.ready + s.departed, 0);
-  const times = storms.flatMap((s) => s.answer_minutes ?? []).sort((a, b) => a - b);
+  const times = finished.flatMap((s) => s.answer_minutes ?? []).sort((a, b) => a - b);
   return {
     safeRate: boats ? Math.round((100 * safe) / boats) : null,
     moved: storms.flatMap((s) => s.moves).filter((m) => m.status === "done").length,

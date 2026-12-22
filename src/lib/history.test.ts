@@ -7,7 +7,7 @@ const storm = (over: Partial<PastStorm>): PastStorm => ({
 const move = (status: PastStorm["moves"][number]["status"]) => ({ id: status, boat: "", from: "", to: "", status, decided_by: null, decided_at: null, done_at: null });
 
 it("adds up finished storms and leaves the active one out of the safe rate", () => {
-  const storms = [storm({ closed_at: null, ready: 0, departed: 0, answer_minutes: null }), storm({ moves: [move("done"), move("rejected")] }), storm({ boats: 30, ready: 30, departed: 0, answer_minutes: 90 })];
+  const storms = [storm({ closed_at: null, ready: 0, departed: 0, answer_minutes: 40 }), storm({ moves: [move("done"), move("rejected")] }), storm({ boats: 30, ready: 30, departed: 0, answer_minutes: 90 })];
   expect(stormTotals(storms)).toEqual({ safeRate: 95, moved: 1, answerMinutes: 30 });
 });
 

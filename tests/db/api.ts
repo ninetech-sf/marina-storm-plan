@@ -67,10 +67,14 @@ export async function requestCode(email: string): Promise<string> {
   throw new Error("no email arrived");
 }
 
+const askToken = (res: Response) => fetch(`${local.endpoint}/auth/token`, {
+  headers: { ...headers, cookie: res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ") },
+});
+export const stillSignedIn = async (res: Response) => (await askToken(res)).ok;
+
 async function session(email: string, res: Response): Promise<Api> {
   if (!res.ok) throw new Error(`sign-in ${res.status}: ${await res.text()}`);
-  const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
-  const token = await fetch(`${local.endpoint}/auth/token`, { headers: { ...headers, cookie } });
+  const token = await askToken(res);
   if (!token.ok) throw new Error(`token ${token.status}: ${await token.text()}`);
   return new Api((await token.json()).token, email);
 }
