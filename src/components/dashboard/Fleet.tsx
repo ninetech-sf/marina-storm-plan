@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { dicts, type Lang } from "@/i18n";
+import { dicts, LANG_NAMES, LANGS, type Lang } from "@/i18n";
 import { call } from "@/lib/backend";
 import { freeSlips } from "@/lib/board";
 import type { Board } from "@/lib/useBoard";
@@ -93,8 +93,7 @@ function BoatForm({ lang, board, busy, run, onClose }: { lang: Lang; board: Boar
       <label className="font-semibold">{t.phone}<input name="phone" type="tel" maxLength={25} className="field mt-1 w-full font-normal" /></label>
       <label className="font-semibold">{t.language}
         <select name="lang" defaultValue={lang} className="field mt-1 w-full font-normal">
-          <option value="en">English</option>
-          <option value="es">Español</option>
+          {LANGS.map((l) => <option key={l} value={l}>{LANG_NAMES[l]}</option>)}
         </select>
       </label>
       <div className="flex gap-2">

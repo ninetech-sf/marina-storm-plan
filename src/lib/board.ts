@@ -1,3 +1,4 @@
+import type { Lang } from "@/i18n";
 import type { Exposure, Boat as PlannerBoat, Slip as PlannerSlip } from "./relocation";
 
 export type SlipRow = {
@@ -6,7 +7,7 @@ export type SlipRow = {
 };
 export type BoatRow = {
   id: string; name: string; length_ft: number; beam_ft: number; draft_ft: number; slip_id: string | null;
-  owner_name: string; owner_phone: string | null; owner_lang: "en" | "es";
+  owner_name: string; owner_phone: string | null; owner_lang: Lang;
 };
 export type PlanStatus = "no_response" | "in_progress" | "ready";
 export type PlanRow = {

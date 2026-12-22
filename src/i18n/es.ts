@@ -2,20 +2,20 @@ import type { Dict } from "./en";
 
 export const es: Dict = {
   tagline: "Planes de huracán para marinas",
-  switchLang: "English",
+  language: "Idioma",
   landing: {
     title: "Prepara cada bote antes de que llegue la tormenta",
     intro:
       "Holdfast le da a la marina una imagen en vivo de su plan de huracán: qué dueños ya respondieron, qué botes están asegurados y cuáles conviene mover a un slip más seguro.",
     cta: "Probar la marina de demostración",
-    ctaNote: "Sin registro. Tendrás tu propia marina privada con 16 botes ficticios.",
+    ctaNote: "Sin registro. Tendrás tu propia marina privada con 84 botes ficticios.",
     opening: "Preparando tu marina…",
     mapCaption: "Los botes expuestos pasan a slips protegidos donde caben por eslora, manga y calado.",
     stepsTitle: "De la alerta a todo listo",
     steps: [
       ["Activa el plan", "Indica la tormenta y cuándo llega. Cada bote recibe su plan al instante."],
-      ["Los dueños responden desde su celular", "Un link privado, en español o inglés. Eligen irse o quedarse, completan la lista y firman."],
-      ["Aprueba slips más seguros", "Holdfast sugiere los movimientos, primero los botes más expuestos. Nada cambia hasta que tu equipo aprueba."],
+      ["Los dueños responden desde su celular", "Un link privado, en su propio idioma. Eligen irse o quedarse, completan la lista y firman."],
+      ["Aprueba slips más seguros", "Holdfast calcula los mejores movimientos para toda la marina a la vez. Nada cambia hasta que tu equipo aprueba."],
     ],
     footer: "Creado por Ninetech para la competencia AWS Amplify Your Ideas. La marina, los botes y las personas de la demostración son ficticios.",
     safety: "Holdfast ayuda a organizar la preparación. Sigue siempre los avisos oficiales y las órdenes de evacuación.",
@@ -86,6 +86,38 @@ export const es: Dict = {
       TD: "Depresión tropical", TS: "Tormenta tropical", HU: "Huracán", STD: "Depresión subtropical", STS: "Tormenta subtropical",
     } as Record<string, string>,
   },
+  next: {
+    title: "Siguiente paso:",
+    simulate: "Simular respuestas de dueños",
+    simulateText: "cada dueño tiene un link privado. En esta demo, completa sus respuestas con un clic.",
+    suggestText: "busca un slip más seguro para los botes expuestos que se quedan.",
+    approveText: (n: number) => (n === 1 ? "revisa en el mapa el movimiento sugerido." : `revisa en el mapa los ${n} movimientos sugeridos.`),
+    moveText: (n: number) => (n === 1 ? "1 movimiento aprobado espera una cuadrilla." : `${n} movimientos aprobados esperan una cuadrilla.`),
+    seeMoves: "Ver los movimientos",
+  },
+  work: {
+    startBy: (when: string) => `Empieza antes del ${when}`,
+    late: "No alcanza el tiempo con esta cuadrilla",
+    takes: (moves: number, h: number, m: number, margin: number) =>
+      `${moves} ${moves === 1 ? "movimiento toma" : "movimientos toman"} unas ${h} h ${m} min. Así los muelles quedan libres ${margin} horas antes de la tormenta.`,
+    crews: "Cuadrillas",
+    perMove: "Minutos por movimiento",
+    print: "Imprimir la hoja de trabajo",
+  },
+  sheet: {
+    printed: "Impreso", moves: "Botes por mover", done: "Hecho", boat: "Bote", from: "De", to: "A", state: "Estado",
+  },
+  history: {
+    title: "Historial de tormentas",
+    link: "Historial",
+    empty: "Tu primera tormenta aparecerá aquí cuando actives un plan.",
+    storms: "Tormentas", safeRate: "Botes a salvo a tiempo", moved: "Botes reubicados", answerTime: "Tiempo típico de respuesta",
+    duration: (h: number, m: number) => (h ? `${h} h ${m} min` : `${m} min`),
+    active: "Activa ahora", closed: "Terminada", activated: "Plan activado", closedAt: "Cerrada",
+    moves: (n: number) => (n === 1 ? "1 movimiento" : `${n} movimientos`),
+    decidedBy: "Decidió", decidedAt: "Decisión", doneAt: "Movido",
+    moveStates: { proposed: "Por aprobar", approved: "Aprobado", rejected: "Rechazado", cancelled: "Cancelado", done: "Movido" },
+  },
   share: {
     whatsapp: "Enviar por WhatsApp",
     message: (boat: string, marina: string, storm: string, link: string) =>
@@ -111,8 +143,6 @@ export const es: Dict = {
     close: "Cerrar la tormenta",
     closeConfirm: "¿Cerrar esta tormenta? Las páginas de los dueños y los movimientos dejarán de aceptar cambios.",
     readyOf: (n, total) => `${n} de ${total} botes listos`,
-    simulate: "Simular respuestas de dueños",
-    simulateNote: "Solo en la demostración: completa algunas páginas por ti.",
     mapLabel: "Mapa de la marina. Selecciona un bote para ver su plan.",
     protectedSide: "Dársena protegida",
     openWater: "Mar abierto",
@@ -122,7 +152,7 @@ export const es: Dict = {
   exposure: { 1: "Protegido", 2: "Moderado", 3: "Expuesto" },
   moves: {
     title: "Slips más seguros",
-    intro: "Busca un slip libre y más seguro para cada bote que se queda. Los más expuestos eligen primero.",
+    intro: "Calcula los mejores movimientos para toda la marina a la vez, sin que un bote ocupe el único slip que le sirve a otro.",
     suggest: "Sugerir movimientos",
     refresh: "Sugerir de nuevo",
     none: "Por ahora no hay movimientos más seguros.",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutDocks, mapSize, type Dock } from "./layout";
+import { layoutDocks, mapSize, MAX_DOCKS, type Dock } from "./layout";
 
 const dock = (over: Partial<Dock> = {}): Dock => ({ slips: 8, length_ft: 45, beam_ft: 15, depth_ft: 8, exposure: 1, ...over });
 
@@ -18,7 +18,7 @@ describe("layoutDocks", () => {
 
 it("mapSize grows with the marina and keeps every slip inside", () => {
   expect(mapSize(layoutDocks(Array(3).fill(dock())))).toEqual({ width: 1000, height: 540 });
-  const big = layoutDocks(Array(6).fill(dock({ slips: 24 })));
+  const big = layoutDocks(Array(MAX_DOCKS).fill(dock({ slips: 24 })));
   const { width, height } = mapSize(big);
   expect(big.every((s) => s.map_x + s.map_width < width && s.map_y + s.map_height < height)).toBe(true);
 });

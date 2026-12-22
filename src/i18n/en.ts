@@ -3,20 +3,20 @@ import type { BoatState } from "@/lib/board";
 
 export const en = {
   tagline: "Hurricane plans for marinas",
-  switchLang: "Español",
+  language: "Language",
   landing: {
     title: "Get every boat ready before the storm arrives",
     intro:
       "Holdfast gives a marina one live picture of its hurricane plan: which owners have answered, which boats are secured, and which should move to a safer slip.",
     cta: "Try the demo marina",
-    ctaNote: "No sign-up. You get your own private marina with 16 fictional boats.",
+    ctaNote: "No sign-up. You get your own private marina with 84 fictional boats.",
     opening: "Preparing your marina…",
     mapCaption: "Exposed boats move to protected slips where their length, beam and draft fit.",
     stepsTitle: "From warning to ready",
     steps: [
       ["Activate the plan", "Name the storm and when it arrives. Every boat gets its own plan at once."],
-      ["Owners answer from their phone", "A private link, in English or Spanish. They choose to leave or stay, work through the checklist and sign."],
-      ["Approve safer slips", "Holdfast suggests moves, most exposed boats first. Nothing changes until your team approves."],
+      ["Owners answer from their phone", "A private link, in their own language. They choose to leave or stay, work through the checklist and sign."],
+      ["Approve safer slips", "Holdfast works out the best moves for the whole marina at once. Nothing changes until your team approves."],
     ],
     footer: "Built by Ninetech for the AWS Amplify Your Ideas competition. The demo marina, boats and people are fictional.",
     safety: "Holdfast helps organize preparation. Always follow official warnings and evacuation orders.",
@@ -87,6 +87,38 @@ export const en = {
       TD: "Tropical Depression", TS: "Tropical Storm", HU: "Hurricane", STD: "Subtropical Depression", STS: "Subtropical Storm",
     } as Record<string, string>,
   },
+  next: {
+    title: "Next step:",
+    simulate: "Simulate owner replies",
+    simulateText: "every owner has a private link. In this demo, fill in their answers with one click.",
+    suggestText: "find a safer slip for the exposed boats that are staying.",
+    approveText: (n: number) => (n === 1 ? "review the suggested move on the map." : `review the ${n} suggested moves on the map.`),
+    moveText: (n: number) => (n === 1 ? "1 approved move is waiting for a crew." : `${n} approved moves are waiting for a crew.`),
+    seeMoves: "See the moves",
+  },
+  work: {
+    startBy: (when: string) => `Start by ${when}`,
+    late: "Not enough time with this crew",
+    takes: (moves: number, h: number, m: number, margin: number) =>
+      `${moves} ${moves === 1 ? "move takes" : "moves take"} about ${h} h ${m} min. That leaves the docks clear ${margin} hours before the storm.`,
+    crews: "Crews",
+    perMove: "Minutes per move",
+    print: "Print the work sheet",
+  },
+  sheet: {
+    printed: "Printed", moves: "Boats to move", done: "Done", boat: "Boat", from: "From", to: "To", state: "Status",
+  },
+  history: {
+    title: "Storm history",
+    link: "History",
+    empty: "Your first storm will appear here once you activate a plan.",
+    storms: "Storms", safeRate: "Boats safe in time", moved: "Boats relocated", answerTime: "Typical time to answer",
+    duration: (h: number, m: number) => (h ? `${h} h ${m} min` : `${m} min`),
+    active: "Active now", closed: "Finished", activated: "Plan activated", closedAt: "Closed",
+    moves: (n: number) => (n === 1 ? "1 move" : `${n} moves`),
+    decidedBy: "Decided by", decidedAt: "Decided", doneAt: "Moved",
+    moveStates: { proposed: "To approve", approved: "Approved", rejected: "Rejected", cancelled: "Cancelled", done: "Moved" },
+  },
   share: {
     whatsapp: "Send by WhatsApp",
     message: (boat: string, marina: string, storm: string, link: string) =>
@@ -112,8 +144,6 @@ export const en = {
     close: "Close the storm",
     closeConfirm: "Close this storm? Owner pages and moves will stop accepting changes.",
     readyOf: (n: number, total: number) => `${n} of ${total} boats ready`,
-    simulate: "Simulate owner replies",
-    simulateNote: "Demo only: fills in some owner pages for you.",
     mapLabel: "Marina map. Select a boat to see its plan.",
     protectedSide: "Protected basin",
     openWater: "Open water",
@@ -125,7 +155,7 @@ export const en = {
   exposure: { 1: "Protected", 2: "Moderate", 3: "Exposed" } satisfies Record<Exposure, string>,
   moves: {
     title: "Safer slips",
-    intro: "Find an open, safer slip for each boat that is staying. Most exposed boats choose first.",
+    intro: "Finds the best set of moves for the whole marina at once, so no boat takes the only slip another one could use.",
     suggest: "Suggest moves",
     refresh: "Suggest again",
     none: "No safer moves available right now.",

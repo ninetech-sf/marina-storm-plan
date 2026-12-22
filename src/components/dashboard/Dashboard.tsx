@@ -7,7 +7,6 @@ import { dicts, errorText, type Lang } from "@/i18n";
 import { backend, call, enterDemo, errorCode } from "@/lib/backend";
 import { plannerInput, timeLeft, type MoveRow } from "@/lib/board";
 import { planRelocation } from "@/lib/relocation";
-import { demoReplies } from "@/lib/simulate";
 import { useBoard, type Board } from "@/lib/useBoard";
 import { Header } from "../Header";
 import { mapSize } from "@/lib/layout";
@@ -16,6 +15,8 @@ import { BoatCard } from "./BoatCard";
 import { CallList } from "./CallList";
 import { Fleet } from "./Fleet";
 import { MovesPanel } from "./MovesPanel";
+import { NextStep } from "./NextStep";
+import { RunSheet } from "./RunSheet";
 import { Stats } from "./Stats";
 import { StormForm } from "./StormForm";
 
@@ -28,6 +29,7 @@ export function Dashboard({ lang }: { lang: Lang }) {
   const [error, setError] = useState("");
   const router = useRouter();
   const map = useRef<HTMLElement>(null);
+  const panels = useRef<HTMLDivElement>(null);
 
   async function run(action: () => Promise<unknown>) {
     setBusy(true);
@@ -71,11 +73,26 @@ export function Dashboard({ lang }: { lang: Lang }) {
   const own = marina.owner_id !== null;
   const { width } = mapSize(slips);
   const boat = boats.find((b) => b.id === selected);
+  const suggest = () => run(async () => {
+    const input = plannerInput(slips, boats, moves);
+    const plan = planRelocation(input.slips, input.boats);
+    await call("propose_moves", {
+      p_storm: storm!.id,
+      p_moves: plan.moves.map((m) => ({ boat_id: m.boatId, to_slip_id: m.toSlipId })),
+    });
+    setSuggested(true);
+  });
+  const decide = (list: MoveRow[], approve: boolean) => run(async () => {
+    for (const m of list) await call("decide_move", { p_move: m.id, p_approve: approve });
+  });
+  // Big marinas get the full width for the map, with the panels under it.
+  const wide = width > 1000;
   const message = error || (loadError && errorText(lang, loadError));
 
   return (
     <div className="min-h-dvh bg-mist">
       <Header lang={lang} dark>
+        <Link className="btn border-side-ink/40 bg-transparent hover:bg-primary" href={`/${lang}/history`}>{dicts[lang].history.link}</Link>
         <button className="btn border-side-ink/40 bg-transparent hover:bg-primary" disabled={busy}
           onClick={own ? async () => { await backend().auth.signOut(); router.push(`/${lang}`); } : restart}>
           {own ? dicts[lang].start.signOut : t.newDemo}
@@ -92,8 +109,17 @@ export function Dashboard({ lang }: { lang: Lang }) {
         {storm && <Stats lang={lang} boats={boats} />}
         {message && <p role="alert" className="mt-4 rounded-xl bg-alert-50 p-3 font-semibold text-alert-ink">{message}</p>}
 
-        <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
-          <section ref={map} className="panel min-w-0 scroll-mt-4 overflow-hidden">
+        {storm && boats.length > 0 && (
+          <NextStep lang={lang} busy={busy} suggested={suggested} moves={moves} silentDemo={!own && boats.every((b) => b.state === "no_response")}
+            onRun={(kind) => {
+              if (kind === "simulate") void run(() => call("simulate_owner_replies", { p_storm: storm.id }));
+              else if (kind === "suggest") void suggest();
+              else if (kind === "approve") void decide(moves.filter((m) => m.status === "proposed"), true);
+              else panels.current?.scrollIntoView({ block: "start" });
+            }} />
+        )}
+        <div className={`mt-5 grid items-start gap-5 ${wide ? "lg:grid-cols-2" : "xl:grid-cols-[minmax(0,1fr)_400px]"}`}>
+          <section ref={map} className={`panel min-w-0 scroll-mt-4 overflow-hidden ${wide ? "lg:col-span-2" : ""}`}>
             <div className="relative">
               <div className="overflow-x-auto">
                 <div style={{ minWidth: width * 0.62 }}>
@@ -112,7 +138,7 @@ export function Dashboard({ lang }: { lang: Lang }) {
             </div>
             {storm && <div className="border-t border-line px-4 py-3"><MapLegend lang={lang} /></div>}
           </section>
-          <div className={`space-y-5 xl:col-start-2 xl:row-span-2 xl:row-start-1 ${storm ? "" : "max-xl:order-first"}`}>
+          <div ref={panels} className={`min-w-0 scroll-mt-4 space-y-5 ${wide ? (storm ? "" : `order-first ${own ? "" : "lg:col-span-2"}`) : `xl:col-start-2 xl:row-span-2 xl:row-start-1 ${storm ? "" : "max-xl:order-first"}`}`}>
             {!storm && boats.length > 0 && (
               <StormForm lang={lang} example={!own} busy={busy} onActivate={(name, at) => run(async () => {
                 setSuggested(false);
@@ -121,27 +147,8 @@ export function Dashboard({ lang }: { lang: Lang }) {
             )}
             {storm && (
               <>
-                {!own && demoReplies(boats).length > 0 && boats.every((b) => b.state === "no_response") && (
-                  <section className="rounded-2xl bg-water p-4 sm:p-5">
-                    <button className="btn btn-main w-full" disabled={busy} onClick={() => run(() => simulate(board))}>{t.simulate}</button>
-                    <p className="mt-2">{t.simulateNote}</p>
-                  </section>
-                )}
-                <MovesPanel lang={lang} board={board} busy={busy} suggested={suggested} actions={{
-                  suggest: () => run(async () => {
-                    const input = plannerInput(slips, boats, moves);
-                    const plan = planRelocation(input.slips, input.boats);
-                    await call("propose_moves", {
-                      p_storm: storm.id,
-                      p_moves: plan.moves.map((m) => ({ boat_id: m.boatId, to_slip_id: m.toSlipId })),
-                    });
-                    setSuggested(true);
-                  }),
-                  decide: (list: MoveRow[], approve) => run(async () => {
-                    for (const m of list) await call("decide_move", { p_move: m.id, p_approve: approve });
-                  }),
-                  complete: (id) => run(() => call("complete_move", { p_move: id })),
-                }} />
+                <MovesPanel lang={lang} board={board} busy={busy} suggested={suggested}
+                  actions={{ suggest, decide, complete: (id) => run(() => call("complete_move", { p_move: id })) }} />
                 <button className="btn w-full" disabled={busy} onClick={() => {
                   if (confirm(t.closeConfirm)) void run(() => call("close_storm", { p_storm: storm.id }));
                 }}>{t.close}</button>
@@ -157,17 +164,9 @@ export function Dashboard({ lang }: { lang: Lang }) {
           )}
         </div>
       </main>
+      <RunSheet lang={lang} board={board} />
     </div>
   );
-}
-
-/** Uses the same function as the owner page, so the demo exercises the real path. */
-async function simulate(board: Board) {
-  await Promise.all(demoReplies(board.boats).map(async (r) => {
-    const args = { p_token: r.token, p_response: r.response, p_signed_name: r.signed ? r.name : null };
-    const { tasks } = await call<{ tasks: string[] }>("submit_owner_plan", { ...args, p_done: [] });
-    await call("submit_owner_plan", { ...args, p_done: r.done === "all" ? tasks : tasks.slice(0, 3) });
-  }));
 }
 
 function Arrival({ lang, board, storm }: { lang: Lang; board: Board; storm: NonNullable<Board["storm"]> }) {

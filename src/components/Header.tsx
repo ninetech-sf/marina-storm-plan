@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { dicts, type Lang } from "@/i18n";
+import { dicts, LANG_NAMES, LANGS, type Lang } from "@/i18n";
 
 export function Header({ lang, dark, children }: { lang: Lang; dark?: boolean; children?: ReactNode }) {
-  const other = lang === "en" ? "es" : "en";
+  const router = useRouter();
   const path = usePathname();
   return (
     <header className={`flex items-center justify-between gap-3 px-4 py-2 sm:px-6 ${dark ? "bg-side text-paper" : ""}`}>
@@ -19,10 +19,10 @@ export function Header({ lang, dark, children }: { lang: Lang; dark?: boolean; c
       </Link>
       <div className="flex items-center gap-2">
         {children}
-        <Link href={path.replace(/^\/(en|es)/, `/${other}`)} hrefLang={other} lang={other}
-          className="flex min-h-11 items-center px-2 font-semibold underline underline-offset-4">
-          {dicts[lang].switchLang}
-        </Link>
+        <select aria-label={dicts[lang].language} value={lang} onChange={(e) => router.push(path.replace(/^\/[a-z]{2}/, `/${e.target.value}`))}
+          className={`min-h-11 rounded-lg border bg-transparent px-2 font-semibold max-sm:w-20 ${dark ? "border-side-ink/40 *:text-ink" : "border-line"}`}>
+          {LANGS.map((l) => <option key={l} value={l} lang={l}>{LANG_NAMES[l]}</option>)}
+        </select>
       </div>
     </header>
   );

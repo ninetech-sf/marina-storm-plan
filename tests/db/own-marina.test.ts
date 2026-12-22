@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { anon, auth, newEmail, removeUser, requestCode, signInByCode, signUp, type Api, type Row } from "./api";
+import { layoutDocks, type Dock } from "../../src/lib/layout";
 
 const dock = (over: Row = {}) => ({ slips: 6, length_ft: 45, beam_ft: 15, depth_ft: 8, exposure: 1, ...over });
 const create = (who: Api, over: Row = {}) => who.rpc<string>("create_marina", {
@@ -60,7 +61,7 @@ describe("creating a marina", () => {
     ["name", { p_name: " " }, "INVALID_NAME"],
     ["time zone", { p_timezone: "Mars/Base" }, "INVALID_TIMEZONE"],
     ["no docks", { p_docks: [] }, "INVALID_DOCKS"],
-    ["too many docks", { p_docks: Array(7).fill(dock()) }, "INVALID_DOCKS"],
+    ["too many docks", { p_docks: Array(9).fill(dock()) }, "INVALID_DOCKS"],
     ["too many slips", { p_docks: [dock({ slips: 25 })] }, "INVALID_DOCKS"],
     ["impossible size", { p_docks: [dock({ length_ft: 5000 })] }, "INVALID_DOCKS"],
     ["missing size", { p_docks: [{ slips: 4 }] }, "INVALID_DOCKS"],
@@ -80,6 +81,12 @@ describe("creating a marina", () => {
     expect(spots.size).toBe(12);
   });
 
+  it("draws the marina exactly like the preview the person saw", () => {
+    const preview = layoutDocks([dock({ exposure: 3 }), dock()] as Dock[]);
+    const spot = (s: Row) => [s.code, s.map_x, s.map_y, s.exposure];
+    expect(slips.map(spot).sort()).toEqual((preview as Row[]).map(spot).sort());
+  });
+
   it("allows one per account and keeps it from everyone else", async () => {
     expect((await create(owner)).error).toBe("MARINA_EXISTS");
     expect((await stranger.get("marinas")).body).toEqual([]);
@@ -90,14 +97,14 @@ describe("creating a marina", () => {
 describe("boats", () => {
   it("fit their slip and never share it", async () => {
     expect((await add({ p_length_ft: 60 })).error).toBe("DOES_NOT_FIT");
-    expect((await add()).error).toBeUndefined();
+    expect((await add({ p_owner_lang: "zh" })).error).toBeUndefined();
     expect((await add({ p_name: "Otra" })).error).toBe("SLIP_TAKEN");
   });
 
   it.each([
     [{ p_name: "" }, "INVALID_NAME"], [{ p_owner_name: "a\nb" }, "INVALID_NAME"],
     [{ p_owner_phone: "call me <b>" }, "INVALID_PHONE"], [{ p_length_ft: -1 }, "INVALID_SIZE"],
-    [{ p_length_ft: null }, "INVALID_SIZE"], [{ p_owner_lang: "fr" }, "INVALID_LANGUAGE"],
+    [{ p_length_ft: null }, "INVALID_SIZE"], [{ p_owner_lang: "xx" }, "INVALID_LANGUAGE"],
   ])("refuse bad data %j", async (over, code) =>
     expect((await add({ p_slip: slip("A2"), ...over })).error).toBe(code));
 

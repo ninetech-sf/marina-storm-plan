@@ -4,6 +4,7 @@ import type { Board } from "@/lib/useBoard";
 import { plannerInput, type MoveRow } from "@/lib/board";
 import { planRelocation } from "@/lib/relocation";
 import { dicts, type Lang } from "@/i18n";
+import { WorkTime } from "./WorkTime";
 
 type Actions = {
   suggest: () => void;
@@ -42,6 +43,11 @@ export function MovesPanel({ lang, board, busy, suggested, actions }: {
         {started ? t.refresh : t.suggest}
       </button>
       {suggested && !proposed.length && !approved.length && <p className="mt-3">{t.none}</p>}
+
+      {proposed.length + approved.length > 0 && board.storm && (
+        <WorkTime lang={lang} moves={proposed.length + approved.length} arrivesAt={board.storm.arrives_at} now={board.loadedAt} timezone={board.marina.timezone} />
+      )}
+      {approved.length > 0 && <button className="btn mt-3 w-full" onClick={() => print()}>{dicts[lang].work.print}</button>}
 
       {proposed.length > 0 && (
         <>
