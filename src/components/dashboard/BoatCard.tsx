@@ -1,0 +1,56 @@
+"use client";
+
+import { useState } from "react";
+import type { BoardBoat } from "@/lib/board";
+import { dicts, type Lang } from "@/i18n";
+import { StateTag } from "../StateTag";
+
+export function BoatCard({ lang, boat, busy, onDepart, onClose }: {
+  lang: Lang; boat: BoardBoat; busy: boolean; onDepart: (planId: string) => void; onClose: () => void;
+}) {
+  const t = dicts[lang].boat;
+  const [copied, setCopied] = useState(false);
+  const plan = boat.plan;
+  const path = plan && `/${boat.owner_lang}/p/${plan.token}`;
+  const facts = [
+    [t.slip, boat.slip ? `${boat.slip.code}, ${dicts[lang].exposure[boat.slip.exposure].toLowerCase()}` : "-"],
+    [t.size, `${boat.length_ft} × ${boat.beam_ft} × ${boat.draft_ft} ft`],
+    [t.owner, boat.owner_name],
+    ...(plan ? [[t.decision, plan.response ? t[plan.response] : t.undecided]] : []),
+  ];
+  return (
+    <section className="panel max-h-full overflow-y-auto p-4 sm:shadow-float" aria-label={boat.name}>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-xl font-bold">{boat.name}</h2>
+        {plan && <StateTag lang={lang} state={boat.state} />}
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
+        {facts.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="font-semibold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {plan?.signed_name && <p className="mt-3 text-sm">{t.signed(plan.signed_name)}</p>}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {path && (
+          <>
+            <a className="btn" href={path} target="_blank" rel="noreferrer">{t.openPage}</a>
+            <button className="btn" onClick={async () => {
+              await navigator.clipboard.writeText(location.origin + path);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            }}>
+              {copied ? t.copied : t.copyLink}
+            </button>
+          </>
+        )}
+        {plan?.response === "leave" && !plan.departed_at && (
+          <button className="btn btn-main" disabled={busy} onClick={() => onDepart(plan.id)}>{t.depart}</button>
+        )}
+        <button className="btn" onClick={onClose}>{t.close}</button>
+      </div>
+    </section>
+  );
+}

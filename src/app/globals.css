@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Tokens named by job. Petrol for structure and actions; coral and amber only for what needs attention. */
+@theme {
+  --color-ink: #12303a;
+  --color-muted: #4f6a73;
+  --color-line: #d9e5e7;
+  --color-paper: #ffffff;
+  --color-mist: #f3f8f8;
+  --color-water: #d3eef0;
+  --color-water-deep: #b4dde2;
+  --color-water-50: #eaf6f7;
+  --color-land: #ece6d6;
+  --color-land-line: #c9bc9a;
+  --color-focus: #1aa3ad;
+  --color-primary: #0b7a83;
+  --color-primary-hover: #08626a;
+  --color-primary-50: #e0f2f3;
+  --color-side: #0f3d47;
+  --color-side-ink: #cfe3e6;
+  --color-alert: #f26b4f;
+  --color-alert-ink: #a93a22;
+  --color-alert-50: #fde9e4;
+  --color-wait: #b07800;
+  --color-wait-ink: #7a4e00;
+  --color-wait-50: #fbf0d6;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(15 61 71 / 0.06);
+  --shadow-float: 0 1px 0 rgb(15 61 71 / 0.04), 0 10px 30px rgb(15 61 71 / 0.18);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+html { color-scheme: light; }
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer components {
+  .display { font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
+  .btn {
+    display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 8px; border: 1px solid var(--color-line); background: var(--color-paper);
+    padding: 8px 14px; font-weight: 700; cursor: pointer;
   }
+  .btn:hover { background: var(--color-water-50); }
+  .btn:disabled { opacity: 0.55; cursor: progress; }
+  .btn-main { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-paper); }
+  .btn-main:hover { background: var(--color-primary-hover); }
+  .panel {
+    border: 1px solid var(--color-line); border-radius: 16px; background: var(--color-paper);
+    box-shadow: var(--shadow-card);
+  }
+  .field {
+    min-height: 44px; border-radius: 8px; border: 1px solid #8fa5ac; background: var(--color-paper); padding: 0 12px;
+  }
+  .choice {
+    cursor: pointer; border-radius: 12px; border: 1px solid #8fa5ac; background: var(--color-paper);
+  }
+  .choice:has(:checked) { border-color: var(--color-primary); background: var(--color-primary-50); box-shadow: inset 0 0 0 1px var(--color-primary); }
+  .choice:has(:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+.drift { animation: drift 7s ease-in-out infinite; }
+@keyframes drift { 50% { transform: translateX(-14px); } }
+@media (prefers-reduced-motion: reduce) { .drift { animation: none; } }
