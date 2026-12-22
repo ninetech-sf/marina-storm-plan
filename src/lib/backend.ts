@@ -16,12 +16,29 @@ export async function call<T = null>(fn: string, args: Record<string, unknown> =
 }
 export const errorCode = (e: unknown) => (e instanceof Error ? e.message : undefined);
 
+const isDemo = (email: string) => /^demo-.+@example\.com$/.test(email);
+
+/** The signed-in person, or null for visitors and demo accounts. */
+export async function currentUser() {
+  const { data } = await backend().auth.getSession();
+  const user = data.session?.user;
+  return user?.email && !isDemo(user.email) ? { email: user.email } : null;
+}
+
+export async function hasMarina() {
+  const { data, error } = await backend().from("marinas").select("id").not("owner_id", "is", null);
+  if (error) throw new Error("offline");
+  return data.length > 0;
+}
+
 /** A throwaway account per visitor, so each one gets a private demo marina. Nobody ever needs its password. */
 export async function enterDemo(fresh = false) {
   const { auth } = backend();
-  if (fresh) await auth.signOut();
   const { data } = await auth.getSession();
-  if (!data.session) {
+  // The demo never mixes with someone's real marina.
+  const keep = !fresh && isDemo(data.session?.user?.email ?? "");
+  if (!keep) {
+    if (data.session) await auth.signOut();
     const { error } = await auth.signUp.email({
       email: `demo-${crypto.randomUUID()}@example.com`,
       password: crypto.randomUUID() + crypto.randomUUID(),

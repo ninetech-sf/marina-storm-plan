@@ -1,12 +1,13 @@
+import type { Lang } from "@/i18n";
 import type { Exposure, Boat as PlannerBoat, Slip as PlannerSlip } from "./relocation";
 
 export type SlipRow = {
   id: string; code: string; length_ft: number; beam_ft: number; depth_ft: number; exposure: Exposure;
-  map_x: number; map_y: number; map_width: number; map_height: number;
+  map_x: number; map_y: number; map_width: number; map_height: number; map_rotation: number;
 };
 export type BoatRow = {
   id: string; name: string; length_ft: number; beam_ft: number; draft_ft: number; slip_id: string | null;
-  owner_name: string; owner_phone: string | null; owner_lang: "en" | "es";
+  owner_name: string; owner_phone: string | null; owner_lang: Lang;
 };
 export type PlanStatus = "no_response" | "in_progress" | "ready";
 export type PlanRow = {
@@ -71,3 +72,18 @@ export function timeLeft(arrivesAt: string, now: number): { days: number; hours:
   const hours = Math.floor((Date.parse(arrivesAt) - now) / 3_600_000);
   return hours < 0 ? null : { days: Math.floor(hours / 24), hours: hours % 24 };
 }
+
+type Size = { length_ft: number; beam_ft: number; draft_ft: number };
+
+/** Slips where a boat of this size fits, with no boat in them and no pending move on the way. */
+export function freeSlips(slips: SlipRow[], boats: BoatRow[], moves: MoveRow[], size: Size): SlipRow[] {
+  const taken = new Set([
+    ...boats.map((b) => b.slip_id),
+    ...moves.filter((m) => m.status === "proposed" || m.status === "approved").map((m) => m.to_slip_id),
+  ]);
+  return slips.filter((s) => !taken.has(s.id) && size.length_ft <= s.length_ft && size.beam_ft <= s.beam_ft && size.draft_ft <= s.depth_ft);
+}
+
+/** WhatsApp takes the number as digits only, country code first. */
+export const whatsappLink = (phone: string, text: string) =>
+  `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;

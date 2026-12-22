@@ -36,17 +36,45 @@ export class Api {
 
 export const anon = new Api();
 
+const headers = { apikey, origin, "content-type": "application/json" };
+export const newEmail = (name: string) => `test-${name}-${crypto.randomUUID().slice(0, 8)}@example.com`;
+export const auth = (path: string, body: Row) =>
+  fetch(`${local.endpoint}/auth/${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+
+/** An account nobody confirmed, like the ones the demo creates. */
 export async function signUp(name: string): Promise<Api> {
-  const email = `test-${name}-${crypto.randomUUID().slice(0, 8)}@example.com`;
-  const headers = { apikey, origin, "content-type": "application/json" };
-  const res = await fetch(`${local.endpoint}/auth/sign-up/email`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ email, password: crypto.randomUUID(), name }),
-  });
-  if (!res.ok) throw new Error(`sign-up ${res.status}: ${await res.text()}`);
-  const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
-  const token = await fetch(`${local.endpoint}/auth/token`, { headers: { ...headers, cookie } });
+  const email = newEmail(name);
+  return session(email, await auth("sign-up/email", { email, password: crypto.randomUUID(), name }));
+}
+
+/** Signs in with the code the backend emails; the local mail catcher keeps it. */
+export async function signInByCode(email: string): Promise<Api> {
+  return session(email, await auth("sign-in/email-otp", { email, otp: await requestCode(email) }));
+}
+
+export async function requestCode(email: string): Promise<string> {
+  const sent = await auth("email-otp/send-verification-otp", { email, type: "sign-in" });
+  if (!sent.ok) throw new Error(`send code ${sent.status}: ${await sent.text()}`);
+  const mail = `http://localhost:${local.mail_port}/api/v1`;
+  for (let i = 0; i < 40; i++) {
+    const { messages } = await (await fetch(`${mail}/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json();
+    if (messages.length) {
+      const { Text } = await (await fetch(`${mail}/message/${messages[0].ID}`)).json();
+      return Text.match(/\b\d{6}\b/)[0];
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error("no email arrived");
+}
+
+const askToken = (res: Response) => fetch(`${local.endpoint}/auth/token`, {
+  headers: { ...headers, cookie: res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ") },
+});
+export const stillSignedIn = async (res: Response) => (await askToken(res)).ok;
+
+async function session(email: string, res: Response): Promise<Api> {
+  if (!res.ok) throw new Error(`sign-in ${res.status}: ${await res.text()}`);
+  const token = await askToken(res);
   if (!token.ok) throw new Error(`token ${token.status}: ${await token.text()}`);
   return new Api((await token.json()).token, email);
 }

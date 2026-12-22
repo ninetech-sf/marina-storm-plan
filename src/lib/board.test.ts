@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { boardBoats, callOrder, countStates, plannerInput, timeLeft, type BoatRow, type MoveRow, type PlanRow, type SlipRow } from "./board";
+import { boardBoats, callOrder, countStates, freeSlips, plannerInput, timeLeft, whatsappLink, type BoatRow, type MoveRow, type PlanRow, type SlipRow } from "./board";
 import { planRelocation, type Exposure } from "./relocation";
 
 const slip = (id: string, exposure: Exposure): SlipRow => ({
-  id, code: id, exposure, length_ft: 45, beam_ft: 15, depth_ft: 8, map_x: 0, map_y: 0, map_width: 80, map_height: 70,
+  id, code: id, exposure, length_ft: 45, beam_ft: 15, depth_ft: 8, map_x: 0, map_y: 0, map_width: 80, map_height: 70, map_rotation: 0,
 });
 const boat = (id: string, slip_id: string | null, length_ft = 36): BoatRow => ({
   id, name: id, slip_id, length_ft, beam_ft: 12, draft_ft: 5, owner_name: "Ana", owner_phone: null, owner_lang: "es",
@@ -52,4 +52,19 @@ describe("board", () => {
   ])("time left until %s", (at, expected) => {
     expect(timeLeft(at, Date.parse("2026-12-22T12:00:00Z"))).toEqual(expected);
   });
+});
+
+describe("freeSlips", () => {
+  const slip = (id: string, over = {}) => ({ id, code: id, length_ft: 40, beam_ft: 14, depth_ft: 8, exposure: 1, map_x: 0, map_y: 0, map_width: 0, map_height: 0, ...over }) as SlipRow;
+  const size = { length_ft: 40, beam_ft: 14, draft_ft: 8 };
+  it("leaves out slips that are taken, awaited by a move, or too small", () => {
+    const slips = [slip("ok"), slip("boat"), slip("move"), slip("done"), slip("short", { length_ft: 39 }), slip("narrow", { beam_ft: 13 }), slip("shallow", { depth_ft: 7 })];
+    const boats = [{ slip_id: "boat" }] as BoatRow[];
+    const moves = [{ to_slip_id: "move", status: "approved" }, { to_slip_id: "done", status: "cancelled" }] as MoveRow[];
+    expect(freeSlips(slips, boats, moves, size).map((s) => s.id)).toEqual(["ok", "done"]);
+  });
+});
+
+it("whatsappLink keeps only digits of the phone and escapes the message", () => {
+  expect(whatsappLink("+507 6000-0000", "a & b?")).toBe("https://wa.me/50760000000?text=a%20%26%20b%3F");
 });

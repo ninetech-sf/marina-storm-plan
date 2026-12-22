@@ -11,9 +11,12 @@
   },
   "backend": {
     "auth": {
-      "appName": "marina-storm-plan",
+      "appName": "Holdfast",
       "emailAndPassword": {
         "enabled": true
+      },
+      "plugins": {
+        "emailOtp": { "enabled": true }
       }
     }
   }

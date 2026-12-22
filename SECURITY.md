@@ -1,0 +1,26 @@
+# Security
+
+To report a problem, use **Security → Report a vulnerability** on this repository. Please do not open a public issue. Test against your own demo marina or a local copy.
+
+## What protects the data
+
+| Risk | Control | Test |
+|---|---|---|
+| One marina reads another's boats | Row level security on every table | `storm-plan.test.ts`, `own-marina.test.ts` |
+| A browser writes data directly | No write grants. Every change goes through a database function that checks membership and the rules again | `storm-plan.test.ts` |
+| Someone guesses an owner link | 64 random hex characters; the page shows one boat, never contact details | `storm-plan.test.ts` |
+| Someone registers another person's email first | Signing in with the emailed code removes the earlier password and closes its sessions | `own-marina.test.ts` |
+| Guessing a sign-in code | The code dies after three misses | `own-marina.test.ts` |
+| Script inside a photo or plan | Only JPEG is stored, redrawn in the browser and checked by the database | `photos.test.ts`, `marina-plan.test.ts` |
+| Names that hide or disguise text | Control and direction characters are refused | `security.test.ts` |
+| Filling the free database | Limits per link, plan, photo, marina and database; demos expire after 14 days | `security.test.ts`, `photos.test.ts` |
+| Stolen data leaving the page | Content security policy allows connections only to this app and its own backend | `next.config.ts` |
+
+Redrawing photos also drops the location that phones store in them.
+
+## Known limits
+
+- The content security policy allows inline scripts, because the pages are static and Next.js needs them to start. React escapes everything people type.
+- Whoever holds an owner link can answer for that boat, as with a paper form. The marina sees every answer and can call the owner.
+- The data API describes its functions to anyone who asks. It reveals names, not data.
+- Holdfast has not had an outside security review.

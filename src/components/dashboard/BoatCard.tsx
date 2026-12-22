@@ -1,12 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import type { BoardBoat } from "@/lib/board";
+import { whatsappLink, type BoardBoat } from "@/lib/board";
 import { dicts, type Lang } from "@/i18n";
+import { StaffPhotos } from "../Photos";
 import { StateTag } from "../StateTag";
 
-export function BoatCard({ lang, boat, busy, onDepart, onClose }: {
-  lang: Lang; boat: BoardBoat; busy: boolean; onDepart: (planId: string) => void; onClose: () => void;
+export function BoatCard({ lang, boat, busy, share, onDepart, onRemove, onClose }: {
+  lang: Lang; boat: BoardBoat; busy: boolean;
+  /** Names for the message to the owner. */
+  share?: { marina: string; storm: string };
+  onDepart: (planId: string) => void; onRemove?: () => void; onClose: () => void;
 }) {
   const t = dicts[lang].boat;
   const [copied, setCopied] = useState(false);
@@ -36,6 +40,12 @@ export function BoatCard({ lang, boat, busy, onDepart, onClose }: {
       <div className="mt-4 flex flex-wrap gap-2">
         {path && (
           <>
+            {share && boat.owner_phone && (
+              <a className="btn btn-main" target="_blank" rel="noreferrer" href={whatsappLink(boat.owner_phone,
+                dicts[boat.owner_lang].share.message(boat.name, share.marina, share.storm, location.origin + path))}>
+                {dicts[lang].share.whatsapp}
+              </a>
+            )}
             <a className="btn" href={path} target="_blank" rel="noreferrer">{t.openPage}</a>
             <button className="btn" onClick={async () => {
               await navigator.clipboard.writeText(location.origin + path);
@@ -49,8 +59,10 @@ export function BoatCard({ lang, boat, busy, onDepart, onClose }: {
         {plan?.response === "leave" && !plan.departed_at && (
           <button className="btn btn-main" disabled={busy} onClick={() => onDepart(plan.id)}>{t.depart}</button>
         )}
+        {onRemove && <button className="btn text-alert-ink" disabled={busy} onClick={onRemove}>{dicts[lang].fleet.remove}</button>}
         <button className="btn" onClick={onClose}>{t.close}</button>
       </div>
+      {plan && !plan.departed_at && <StaffPhotos lang={lang} plan={plan.id} />}
     </section>
   );
 }

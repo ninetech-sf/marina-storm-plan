@@ -24,7 +24,7 @@
   --color-wait: #b07800;
   --color-wait-ink: #7a4e00;
   --color-wait-50: #fbf0d6;
-  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --shadow-card: 0 1px 2px rgb(15 61 71 / 0.06);
   --shadow-float: 0 1px 0 rgb(15 61 71 / 0.04), 0 10px 30px rgb(15 61 71 / 0.18);
 }
@@ -62,3 +62,14 @@ h1, h2, h3 { text-wrap: balance; }
 .drift { animation: drift 7s ease-in-out infinite; }
 @keyframes drift { 50% { transform: translateX(-14px); } }
 @media (prefers-reduced-motion: reduce) { .drift { animation: none; } }
+
+.run-sheet { display: none; }
+@media print {
+  :has(> .run-sheet) > * { display: none; }
+  .run-sheet { display: block !important; font-size: 10pt; color: #000; background: #fff; }
+  .run-sheet h1 { font-size: 18pt; font-weight: 800; }
+  .run-sheet h2 { margin: 14pt 0 4pt; font-size: 13pt; font-weight: 700; }
+  .run-sheet table { width: 100%; border-collapse: collapse; }
+  .run-sheet th, .run-sheet td { border-bottom: 0.5pt solid #777; padding: 3pt 6pt 3pt 0; text-align: left; }
+  .run-sheet tr { break-inside: avoid; }
+}

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { dicts, errorText, type Lang } from "@/i18n";
 import { call, errorCode } from "@/lib/backend";
+import { OwnerPhotos } from "./Photos";
 import type { PlanStatus } from "@/lib/board";
 
 type Decision = "stay" | "leave";
@@ -131,6 +132,7 @@ export function OwnerPlan({ lang, token, initial }: { lang: Lang; token: string;
             )}
           </>
         )}
+        <OwnerPhotos lang={lang} token={token} />
       </main>
       {!locked && (plan.response || error) && (
         <div className={`fixed inset-x-0 bottom-0 ${error ? "bg-alert-ink text-paper" : plan.status === "ready" ? "bg-primary text-paper" : "bg-side text-paper"}`}>

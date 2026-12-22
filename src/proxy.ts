@@ -8,5 +8,5 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-// Pages only: skip Next.js internals and files with an extension.
-export const config = { matcher: ["/((?!_next|.*\\..*).*)"] };
+// Pages only: skip the API, Next.js internals and files with an extension.
+export const config = { matcher: ["/((?!api/|_next|.*\\..*).*)"] };
