@@ -72,6 +72,20 @@ export const es: Dict = {
     deleteMarina: "Eliminar esta marina",
     deleteConfirm: (name: string) => `¿Eliminar ${name} con todos sus botes y planes de tormenta? No se puede deshacer.`,
   },
+  photos: {
+    title: "Fotos",
+    before: "Antes de la tormenta", after: "Después de la tormenta",
+    add: "Agregar foto", saving: "Guardando…", remove: "Quitar la última",
+    ownerText: "Las tomó la marina. Toca una para guardarla para tu seguro.",
+  },
+  nhc: {
+    title: "En seguimiento por el Centro Nacional de Huracanes de EE. UU.",
+    none: "No hay tormentas activas en este momento.",
+    advisory: "Leer el aviso (en inglés)",
+    kinds: {
+      TD: "Depresión tropical", TS: "Tormenta tropical", HU: "Huracán", STD: "Depresión subtropical", STS: "Tormenta subtropical",
+    } as Record<string, string>,
+  },
   share: {
     whatsapp: "Enviar por WhatsApp",
     message: (boat: string, marina: string, storm: string, link: string) =>
@@ -186,6 +200,10 @@ export const es: Dict = {
     STORM_ACTIVE: "Cierra la tormenta antes de regresar el bote.",
     INVALID_DATE: "Elige una llegada dentro de los próximos diez días.",
     TOO_MANY: "Es más de lo que admite esta marina.",
+    INVALID_PHOTO: "No pudimos usar esa imagen. Prueba con otra.",
+    TOO_MANY_PHOTOS: "Ya hay dos fotos de este momento.",
+    PHOTOS_FULL: "Esta marina ya no tiene espacio para más fotos.",
+    DEMO_FULL: "La demo está muy ocupada hoy. Intenta de nuevo mañana.",
     SLIP_TAKEN: "Ese slip se acaba de ocupar. Sugiere los movimientos de nuevo.",
     BOAT_LEAVING: "Ese dueño decidió irse. Sugiere los movimientos de nuevo.",
     BOAT_ALREADY_MOVING: "Ese bote ya tiene un movimiento aprobado.",

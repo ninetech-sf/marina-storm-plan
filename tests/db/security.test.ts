@@ -19,7 +19,7 @@ beforeAll(async () => {
   user = await signUp("security");
   marina = (await user.rpc<string>("start_demo")).body;
   storm = (await activate()).body;
-  token = (await user.get("boat_plans?select=token&limit=1")).body[0].token as string;
+  token = (await user.get(`boat_plans?storm_id=eq.${storm}&select=token&limit=1`)).body[0].token as string;
 });
 afterAll(() => removeUser(user));
 

@@ -28,7 +28,7 @@ async function load(): Promise<Board | null> {
   if (!data.session) return null;
   const [[marina], slips, boats, [storm]] = await Promise.all([
     rows<Board["marina"]>(db.from("marinas").select("id,name,timezone,owner_id").order("owner_id", { nullsFirst: false })),
-    rows<SlipRow>(db.from("slips").select("*").order("code")),
+    rows<SlipRow>(db.from("slips").select("*")).then((s) => s.sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }))),
     rows<BoatRow>(db.from("boats").select("*").order("name")),
     rows<Storm>(db.from("storms").select("id,name,arrives_at").eq("status", "active")),
   ]);

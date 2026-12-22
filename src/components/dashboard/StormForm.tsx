@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { dicts, type Lang } from "@/i18n";
+import { NhcStorms } from "./NhcStorms";
 
 const HOURS = [24, 36, 48, 72];
 
@@ -19,6 +20,7 @@ export function StormForm({ lang, busy, example, onActivate }: {
       }}>
       <h2 className="display text-2xl">{t.calmTitle}</h2>
       <p className="mt-2 text-muted">{t.calmText}</p>
+      <NhcStorms lang={lang} onPick={setName} />
       <label className="mt-5 block font-semibold" htmlFor="storm-name">{t.stormName}</label>
       <input id="storm-name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)}
         className="field mt-1 w-full text-base" />

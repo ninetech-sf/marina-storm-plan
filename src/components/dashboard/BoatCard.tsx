@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { whatsappLink, type BoardBoat } from "@/lib/board";
 import { dicts, type Lang } from "@/i18n";
+import { StaffPhotos } from "../Photos";
 import { StateTag } from "../StateTag";
 
 export function BoatCard({ lang, boat, busy, share, onDepart, onRemove, onClose }: {
@@ -36,6 +37,7 @@ export function BoatCard({ lang, boat, busy, share, onDepart, onRemove, onClose 
         ))}
       </dl>
       {plan?.signed_name && <p className="mt-3 text-sm">{t.signed(plan.signed_name)}</p>}
+      {plan && !plan.departed_at && <StaffPhotos lang={lang} plan={plan.id} />}
       <div className="mt-4 flex flex-wrap gap-2">
         {path && (
           <>

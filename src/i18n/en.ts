@@ -73,6 +73,20 @@ export const en = {
     deleteMarina: "Delete this marina",
     deleteConfirm: (name: string) => `Delete ${name} with all its boats and storm plans? This cannot be undone.`,
   },
+  photos: {
+    title: "Photos",
+    before: "Before the storm", after: "After the storm",
+    add: "Add photo", saving: "Saving…", remove: "Remove last",
+    ownerText: "Taken by the marina. Select one to save it for your insurance.",
+  },
+  nhc: {
+    title: "Tracked by the U.S. National Hurricane Center",
+    none: "No active storms right now.",
+    advisory: "Read the advisory",
+    kinds: {
+      TD: "Tropical Depression", TS: "Tropical Storm", HU: "Hurricane", STD: "Subtropical Depression", STS: "Subtropical Storm",
+    } as Record<string, string>,
+  },
   share: {
     whatsapp: "Send by WhatsApp",
     message: (boat: string, marina: string, storm: string, link: string) =>
@@ -189,6 +203,10 @@ export const en = {
     STORM_ACTIVE: "Close the storm before bringing the boat back.",
     INVALID_DATE: "Choose an arrival within the next ten days.",
     TOO_MANY: "That is more than this marina can hold.",
+    INVALID_PHOTO: "We could not use that picture. Try another one.",
+    TOO_MANY_PHOTOS: "There are already two photos for this moment.",
+    PHOTOS_FULL: "There is no more room for photos in this marina.",
+    DEMO_FULL: "The demo is very busy today. Try again tomorrow.",
     SLIP_TAKEN: "That slip was just taken. Suggest moves again.",
     BOAT_LEAVING: "That owner has decided to leave. Suggest moves again.",
     BOAT_ALREADY_MOVING: "That boat already has an approved move.",
