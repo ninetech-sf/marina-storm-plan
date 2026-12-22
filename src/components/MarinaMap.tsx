@@ -1,4 +1,5 @@
 import type { BoardBoat, MoveRow, SlipRow } from "@/lib/board";
+import { mapSize } from "@/lib/layout";
 import { dicts, type Lang } from "@/i18n";
 import { Boat, LOOK } from "./Boat";
 
@@ -9,44 +10,49 @@ type Props = {
   slips: SlipRow[];
   boats: BoardBoat[];
   moves?: MoveRow[];
+  label?: string;
   /** No active storm: there is no status to show yet. */
   calm?: boolean;
   selected?: string | null;
   onSelect?: (boatId: string) => void;
 };
 
-export function MarinaMap({ lang, slips, boats, moves = [], calm, selected, onSelect }: Props) {
+export function MarinaMap({ lang, slips, boats, moves = [], label, calm, selected, onSelect }: Props) {
   const t = dicts[lang];
   const docks = Map.groupBy(slips, (s) => s.code[0]);
   const dockX = new Map([...docks].map(([dock, group]) => [dock, Math.min(...group.map((s) => s.map_x)) + group[0].map_width]));
+  const dockEnd = new Map([...docks].map(([dock, group]) => [dock, Math.max(...group.map((s) => s.map_y + s.map_height)) + 42]));
+  const { width, height } = mapSize(slips);
+  // The background is drawn for 1000 × 540: land stays left, open water stays right, and both stretch down.
+  const tall = height / 540;
   const slipById = new Map(slips.map((s) => [s.id, s]));
   const boatIn = new Map(boats.map((b) => [b.slip_id, b]));
   const active = moves.filter((m) => m.status === "proposed" || m.status === "approved");
   const targets = new Set(active.map((m) => m.to_slip_id));
 
   return (
-    <svg viewBox="0 0 1000 540" className="block h-auto w-full bg-water" role={onSelect ? "group" : "img"}
-      aria-label={onSelect ? t.board.mapLabel : t.landing.mapCaption}>
+    <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full bg-water" role={onSelect ? "group" : "img"}
+      aria-label={label ?? (onSelect ? t.board.mapLabel : t.landing.mapCaption)}>
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
           <path d="M0 0L10 5L0 10Z" className="fill-primary" />
         </marker>
       </defs>
-      <path d="M660 0C630 170 690 360 640 540H1000V0Z" className="fill-water-deep" />
-      <path d="M0 0H640C520 30 300 24 180 52C84 78 62 170 52 280C44 380 36 470 58 540H0Z" className="fill-land stroke-land-line" strokeWidth="1.5" />
-      <path d="M646 4C680 60 692 92 694 150M692 400C686 460 670 500 652 536" className="stroke-land-line" strokeWidth="15" strokeLinecap="round" fill="none" />
+      <path transform={`translate(${width - 1000} 0) scale(1 ${tall})`} d="M660 0C630 170 690 360 640 540H1000V0Z" className="fill-water-deep" />
+      <path transform={`scale(1 ${tall})`} d="M0 0H640C520 30 300 24 180 52C84 78 62 170 52 280C44 380 36 470 58 540H0Z" className="fill-land stroke-land-line" strokeWidth="1.5" />
+      <path transform={`translate(${width - 1000} 0) scale(1 ${tall})`} d="M646 4C680 60 692 92 694 150M692 400C686 460 670 500 652 536" className="stroke-land-line" strokeWidth="15" strokeLinecap="round" fill="none" />
       <g className="drift stroke-paper" strokeWidth="4" strokeLinecap="round" fill="none">
-        {[74, 270, 500].map((y) => <path key={y} d={`M980 ${y}q-13-11-26 0t-26 0`} />)}
+        {[74, 270, 500].map((y) => <path key={y} d={`M${width - 20} ${y * tall}q-13-11-26 0t-26 0`} />)}
       </g>
       <g fontSize="17" className="fill-muted font-bold">
         <text x="204" y="94">{t.board.protectedSide}</text>
-        <text x="982" y="38" textAnchor="end">{t.board.openWater}</text>
+        <text x={width - 18} y="38" textAnchor="end">{t.board.openWater}</text>
       </g>
 
       {[...dockX].map(([dock, x]) => (
         <g key={dock}>
-          <rect x={x + 1} y="108" width="14" height="394" rx="4" className="fill-paper stroke-primary/40" strokeWidth="1.5" />
-          <text x={x + 8} y="526" fontSize="19" textAnchor="middle" className="fill-ink font-extrabold">{dock}</text>
+          <rect x={x + 1} y="108" width="14" height={dockEnd.get(dock)! - 108} rx="4" className="fill-paper stroke-primary/40" strokeWidth="1.5" />
+          <text x={x + 8} y={dockEnd.get(dock)! + 24} fontSize="19" textAnchor="middle" className="fill-ink font-extrabold">{dock}</text>
         </g>
       ))}
 

@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { dicts, errorText, type Lang } from "@/i18n";
-import { call, enterDemo, errorCode } from "@/lib/backend";
+import { backend, call, enterDemo, errorCode } from "@/lib/backend";
 import { plannerInput, timeLeft, type MoveRow } from "@/lib/board";
 import { planRelocation } from "@/lib/relocation";
 import { demoReplies } from "@/lib/simulate";
 import { useBoard, type Board } from "@/lib/useBoard";
 import { Header } from "../Header";
+import { mapSize } from "@/lib/layout";
 import { MapLegend, MarinaMap } from "../MarinaMap";
 import { BoatCard } from "./BoatCard";
 import { CallList } from "./CallList";
+import { Fleet } from "./Fleet";
 import { MovesPanel } from "./MovesPanel";
 import { Stats } from "./Stats";
 import { StormForm } from "./StormForm";
@@ -23,18 +26,22 @@ export function Dashboard({ lang }: { lang: Lang }) {
   const [suggested, setSuggested] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const router = useRouter();
   const map = useRef<HTMLElement>(null);
 
   async function run(action: () => Promise<unknown>) {
     setBusy(true);
     setError("");
+    let ok = true;
     try {
       await action();
     } catch (e) {
+      ok = false;
       setError(errorText(lang, errorCode(e)));
     }
     await refresh();
     setBusy(false);
+    return ok;
   }
 
   const restart = () => run(async () => {
@@ -51,25 +58,33 @@ export function Dashboard({ lang }: { lang: Lang }) {
           <p className="text-lg" role="status">
             {loadError ? errorText(lang, loadError) : board === null ? t.noSession : t.loading}
           </p>
-          {board === null && <Link className="btn btn-main mt-5" href={`/${lang}`}>{t.backHome}</Link>}
+          {board === null && <p className="mt-5 flex flex-wrap justify-center gap-2">
+            <Link className="btn btn-main" href={`/${lang}`}>{t.backHome}</Link>
+            <Link className="btn" href={`/${lang}/start`}>{dicts[lang].start.signIn}</Link>
+          </p>}
         </main>
       </>
     );
   }
 
   const { marina, slips, boats, moves, storm } = board;
+  const own = marina.owner_id !== null;
+  const { width } = mapSize(slips);
   const boat = boats.find((b) => b.id === selected);
   const message = error || (loadError && errorText(lang, loadError));
 
   return (
     <div className="min-h-dvh bg-mist">
       <Header lang={lang} dark>
-        <button className="btn border-side-ink/40 bg-transparent hover:bg-primary" onClick={restart} disabled={busy}>{t.newDemo}</button>
+        <button className="btn border-side-ink/40 bg-transparent hover:bg-primary" disabled={busy}
+          onClick={own ? async () => { await backend().auth.signOut(); router.push(`/${lang}`); } : restart}>
+          {own ? dicts[lang].start.signOut : t.newDemo}
+        </button>
       </Header>
       <main className="mx-auto max-w-[1480px] px-4 pb-12 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 py-4">
           <div>
-            <p className="text-muted">{marina.name}, {t.demoBadge.toLowerCase()}</p>
+            <p className="text-muted">{marina.name}{!own && `, ${t.demoBadge.toLowerCase()}`}</p>
             <h1 className="display text-3xl sm:text-4xl">{storm?.name ?? t.title}</h1>
           </div>
           {storm && <Arrival lang={lang} board={board} storm={storm} />}
@@ -81,14 +96,16 @@ export function Dashboard({ lang }: { lang: Lang }) {
           <section ref={map} className="panel min-w-0 scroll-mt-4 overflow-hidden">
             <div className="relative">
               <div className="overflow-x-auto">
-                <div className="min-w-[620px]">
+                <div style={{ minWidth: width * 0.62 }}>
                   <MarinaMap lang={lang} slips={slips} boats={boats} moves={moves} calm={!storm} selected={selected} onSelect={setSelected} />
                 </div>
               </div>
               {boat && (
                 // Floats on the side that does not cover the selected boat.
-                <div className={`max-sm:p-3 sm:absolute sm:inset-y-3 sm:w-[340px] ${(boat.slip?.map_x ?? 0) > 500 ? "sm:left-3" : "sm:right-3"} pointer-events-none *:pointer-events-auto`}>
+                <div className={`max-sm:p-3 sm:absolute sm:inset-y-3 sm:w-[340px] ${(boat.slip?.map_x ?? 0) > width / 2 ? "sm:left-3" : "sm:right-3"} pointer-events-none *:pointer-events-auto`}>
                   <BoatCard key={boat.id} lang={lang} boat={boat} busy={busy} onClose={() => setSelected(null)}
+                    share={own && storm ? { marina: marina.name, storm: storm.name } : undefined}
+                    onRemove={own ? () => { if (confirm(dicts[lang].fleet.removeConfirm(boat.name))) void run(() => call("remove_boat", { p_boat: boat.id })); } : undefined}
                     onDepart={(plan) => run(() => call("mark_departed", { p_plan: plan }))} />
                 </div>
               )}
@@ -96,15 +113,15 @@ export function Dashboard({ lang }: { lang: Lang }) {
             {storm && <div className="border-t border-line px-4 py-3"><MapLegend lang={lang} /></div>}
           </section>
           <div className={`space-y-5 xl:col-start-2 xl:row-span-2 xl:row-start-1 ${storm ? "" : "max-xl:order-first"}`}>
-            {!storm && (
-              <StormForm lang={lang} busy={busy} onActivate={(name, at) => run(async () => {
+            {!storm && boats.length > 0 && (
+              <StormForm lang={lang} example={!own} busy={busy} onActivate={(name, at) => run(async () => {
                 setSuggested(false);
                 await call("activate_storm", { p_marina: marina.id, p_name: name, p_arrives_at: at });
               })} />
             )}
             {storm && (
               <>
-                {demoReplies(boats).length > 0 && boats.every((b) => b.state === "no_response") && (
+                {!own && demoReplies(boats).length > 0 && boats.every((b) => b.state === "no_response") && (
                   <section className="rounded-2xl bg-water p-4 sm:p-5">
                     <button className="btn btn-main w-full" disabled={busy} onClick={() => run(() => simulate(board))}>{t.simulate}</button>
                     <p className="mt-2">{t.simulateNote}</p>
@@ -130,6 +147,7 @@ export function Dashboard({ lang }: { lang: Lang }) {
                 }}>{t.close}</button>
               </>
             )}
+            {own && <Fleet lang={lang} board={board} busy={busy} run={run} onDeleted={() => router.replace(`/${lang}/start`)} />}
           </div>
           {storm && (
             <CallList lang={lang} boats={boats} onSelect={(id) => {

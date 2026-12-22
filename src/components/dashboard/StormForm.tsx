@@ -5,11 +5,11 @@ import { dicts, type Lang } from "@/i18n";
 
 const HOURS = [24, 36, 48, 72];
 
-export function StormForm({ lang, busy, onActivate }: {
-  lang: Lang; busy: boolean; onActivate: (name: string, arrivesAt: string) => void;
+export function StormForm({ lang, busy, example, onActivate }: {
+  lang: Lang; busy: boolean; example: boolean; onActivate: (name: string, arrivesAt: string) => void;
 }) {
   const t = dicts[lang].board;
-  const [name, setName] = useState(t.stormDefault);
+  const [name, setName] = useState(example ? t.stormDefault : "");
   const [hours, setHours] = useState(48);
   return (
     <form className="panel p-5"

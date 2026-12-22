@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { AuthReturn } from "@/components/AuthReturn";
 import { DemoButton } from "@/components/DemoButton";
 import { Header } from "@/components/Header";
 import { MarinaMap } from "@/components/MarinaMap";
@@ -12,7 +14,8 @@ export default async function Landing({ params }: PageProps<"/[lang]">) {
   return (
     <>
       <div className="bg-water-50">
-        <Header lang={lang} />
+        <AuthReturn lang={lang} />
+        <Header lang={lang}><Link className="btn" href={`/${lang}/start`}>{dicts[lang].start.link}</Link></Header>
         <main className="mx-auto grid max-w-[1320px] items-center gap-8 px-4 pt-6 pb-12 sm:px-6 lg:grid-cols-[5fr_7fr] lg:gap-12 lg:pt-10 lg:pb-16">
           <div>
             <h1 className="display text-[clamp(2.25rem,5vw,3.75rem)]">{t.title}</h1>

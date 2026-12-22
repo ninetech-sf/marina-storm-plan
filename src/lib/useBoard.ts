@@ -6,7 +6,7 @@ import { boardBoats, type BoardBoat, type BoatRow, type MoveRow, type PlanRow, t
 
 export type Storm = { id: string; name: string; arrives_at: string };
 export type Board = {
-  marina: { id: string; name: string; timezone: string };
+  marina: { id: string; name: string; timezone: string; owner_id: string | null };
   slips: SlipRow[];
   boats: BoardBoat[];
   moves: MoveRow[];
@@ -27,7 +27,7 @@ async function load(): Promise<Board | null> {
   const { data } = await db.auth.getSession();
   if (!data.session) return null;
   const [[marina], slips, boats, [storm]] = await Promise.all([
-    rows<Board["marina"]>(db.from("marinas").select("id,name,timezone")),
+    rows<Board["marina"]>(db.from("marinas").select("id,name,timezone,owner_id").order("owner_id", { nullsFirst: false })),
     rows<SlipRow>(db.from("slips").select("*").order("code")),
     rows<BoatRow>(db.from("boats").select("*").order("name")),
     rows<Storm>(db.from("storms").select("id,name,arrives_at").eq("status", "active")),
