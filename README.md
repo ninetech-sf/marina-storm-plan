@@ -19,6 +19,8 @@ Built by Ninetech for the AWS **Amplify Your Ideas** competition, Social Good ca
 
 To use it for a real marina, select **Use it for your marina** and sign in with a code sent to your email. After that you can add a passkey and sign in with your fingerprint or face.
 
+**User guides:** [marina manager](docs/manager.md), [boat owner](docs/owner.md) and [dock crew](docs/crew.md). También [en español](docs/es/README.md).
+
 ## What it does
 
 - **Owners** open a private link in their language, choose to stay or leave, work through a checklist for that choice, and sign. No account needed. Without signal the page still opens, keeps the answers on the phone and sends them when the signal returns.
