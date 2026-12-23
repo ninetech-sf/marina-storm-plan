@@ -6,11 +6,12 @@ import { call } from "@/lib/backend";
 import { freeSlips } from "@/lib/board";
 import type { Board } from "@/lib/useBoard";
 import { NumberField } from "../NumberField";
+import { ImportBoats } from "./ImportBoats";
 
 type Size = { length_ft: number; beam_ft: number; draft_ft: number };
 type Run = (action: () => Promise<unknown>) => Promise<boolean>;
 
-/** Boats of a real marina: add them, bring back the ones that left, or delete the marina. */
+/** The boats of a marina: add or import them, give a slip to those without one, or delete a real marina. */
 export function Fleet({ lang, board, busy, run, onDeleted }: {
   lang: Lang; board: Board; busy: boolean; run: Run; onDeleted: () => void;
 }) {
@@ -25,6 +26,7 @@ export function Fleet({ lang, board, busy, run, onDeleted }: {
       {adding
         ? <BoatForm lang={lang} board={board} busy={busy} run={run} onClose={() => setAdding(false)} />
         : <button className="btn btn-main mt-4 w-full" onClick={() => setAdding(true)}>{t.add}</button>}
+      {!storm && <ImportBoats lang={lang} board={board} busy={busy} run={run} />}
       {ashore.length > 0 && (
         <>
           <h3 className="mt-5 font-bold">{t.ashore}</h3>
@@ -39,7 +41,7 @@ export function Fleet({ lang, board, busy, run, onDeleted }: {
           </ul>
         </>
       )}
-      {!storm && (
+      {!storm && marina.owner_id && (
         <button className="btn mt-4 w-full text-alert-ink" disabled={busy} onClick={async () => {
           if (confirm(t.deleteConfirm(marina.name)) && await run(() => call("delete_marina", { p_marina: marina.id }))) onDeleted();
         }}>{t.deleteMarina}</button>

@@ -161,7 +161,7 @@ export function Dashboard({ lang }: { lang: Lang }) {
                 }}>{t.close}</button>
               </>
             )}
-            {own && <Fleet lang={lang} board={board} busy={busy} run={run} onDeleted={() => router.replace(`/${lang}/start`)} />}
+            {(own || !storm) && <Fleet lang={lang} board={board} busy={busy} run={run} onDeleted={() => router.replace(`/${lang}/start`)} />}
           </div>
           {storm && (
             <CallList lang={lang} boats={boats} onSelect={(id) => {
