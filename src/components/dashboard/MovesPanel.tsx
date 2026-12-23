@@ -4,12 +4,15 @@ import type { Board } from "@/lib/useBoard";
 import { plannerInput, type MoveRow } from "@/lib/board";
 import { planRelocation } from "@/lib/relocation";
 import { dicts, type Lang } from "@/i18n";
+import { CrewLink } from "./CrewLink";
 import { WorkTime } from "./WorkTime";
 
 type Actions = {
   suggest: () => void;
   decide: (moves: MoveRow[], approve: boolean) => void;
   complete: (moveId: string) => void;
+  setCrewLink: (on: boolean) => void;
+  refresh: () => void;
 };
 
 export function MovesPanel({ lang, board, busy, suggested, actions }: {
@@ -48,6 +51,7 @@ export function MovesPanel({ lang, board, busy, suggested, actions }: {
         <WorkTime lang={lang} moves={proposed.length + approved.length} arrivesAt={board.storm.arrives_at} now={board.loadedAt} timezone={board.marina.timezone} />
       )}
       {approved.length > 0 && <button className="btn mt-3 w-full" onClick={() => print()}>{dicts[lang].work.print}</button>}
+      {(approved.length > 0 || board.marina.crew_token) && <CrewLink lang={lang} marina={board.marina} busy={busy} onSet={actions.setCrewLink} onWatch={actions.refresh} />}
 
       {proposed.length > 0 && (
         <>

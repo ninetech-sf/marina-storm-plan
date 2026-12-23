@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { Header } from "@/components/Header";
-import { OwnerPlan, type OwnerPlanData } from "@/components/OwnerPlan";
+import { OwnerPlan } from "@/components/OwnerPlan";
 import { dicts, isLang } from "@/i18n";
+import type { OwnerPlanData } from "@/lib/ownerPlan";
 
 export const dynamic = "force-dynamic";
 
