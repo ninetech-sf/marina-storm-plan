@@ -10,11 +10,19 @@ const LETTERS: [number, string][] = [
   [677, "M0 0H74V18H46V100H28V18H0Z"],
 ];
 
+const ARM = "M48 120C46 60 110 18 206 24C178 36 164 48 160 60L156 72A60 60 0 0 0 60 120Z";
+
+/** A boat safe in the eye of the hurricane. Same drawing as public/icon.svg. */
 export function Mark() {
   return (
     <svg viewBox="0 0 32 32" className="size-7" aria-hidden>
       <rect width="32" height="32" rx="8" className="fill-primary" />
-      <path d="M6 6h5v5h8v4h-8v11H6zM26 26h-5v-5h-8v-4h8V6h5z" className="fill-paper" />
+      <g transform="translate(.64 .64) scale(.128)" className="fill-paper">
+        <path d={ARM} />
+        <path d={ARM} transform="rotate(180 120 120)" />
+        <path d="M120 48A72 72 0 0 1 120 192A72 72 0 0 1 120 48ZM120 70A50 50 0 0 0 120 170A50 50 0 0 0 120 70Z" fillRule="evenodd" />
+        <path d="M120 82C144 102 144 127 136 153H104C96 127 96 102 120 82Z" />
+      </g>
     </svg>
   );
 }
