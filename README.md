@@ -16,7 +16,7 @@ Built by Ninetech for the AWS **Amplify Your Ideas** competition, Social Good ca
 6. Select a boat and **open its owner page**. Answer it as the owner would, on a phone if you like, then return to the board.
 7. Open **History** for the last storm: who was safe in time, how fast owners answered, who approved each move.
 
-To use it for a real marina, select **Use it for your marina** and sign in with a code sent to your email.
+To use it for a real marina, select **Use it for your marina** and sign in with a code sent to your email. After that you can add a passkey and sign in with your fingerprint or face.
 
 ## What it does
 
@@ -81,7 +81,7 @@ To deploy to a preview environment: `aws amplifygen3 deploy -e preview`.
 
 - The Portuguese, French and Chinese texts have not been reviewed by native speakers yet.
 - A marina's docks cannot be edited after it is created; delete it and draw it again.
-- Sign-in codes are limited by the free plan to 100 emails a day.
+- Sign-in codes are limited by the free plan to 100 emails a day. People with a passkey do not need one.
 - The board refreshes every 15 seconds while it is open; it is not instant.
 - Holdfast sends no messages. The marina calls owners or shares their links, by WhatsApp or any other way.
 - Slip exposure is set by the marina, not calculated from a forecast.

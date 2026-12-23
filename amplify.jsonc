@@ -1,8 +1,39 @@
 {
   "name": "marina-storm-plan",
+  // An environment's "auth" replaces the whole block below, so each one repeats it with its own passkey address.
   "env": {
-    "production": {},
-    "preview": {}
+    "production": {
+      "backend": {
+        "auth": {
+          "appName": "Holdfast",
+          "emailAndPassword": { "enabled": true },
+          "plugins": {
+            "emailOtp": { "enabled": true },
+            "passkey": {
+              "enabled": true,
+              "rpId": "marina-storm-plan.amplify.app",
+              "origins": ["https://marina-storm-plan.amplify.app"]
+            }
+          }
+        }
+      }
+    },
+    "preview": {
+      "backend": {
+        "auth": {
+          "appName": "Holdfast",
+          "emailAndPassword": { "enabled": true },
+          "plugins": {
+            "emailOtp": { "enabled": true },
+            "passkey": {
+              "enabled": true,
+              "rpId": "preview-au4u--marina-storm-plan.amplify.app",
+              "origins": ["https://preview-au4u--marina-storm-plan.amplify.app"]
+            }
+          }
+        }
+      }
+    }
   },
   "deploy": {
     "install": "npm ci",
@@ -16,7 +47,8 @@
         "enabled": true
       },
       "plugins": {
-        "emailOtp": { "enabled": true }
+        "emailOtp": { "enabled": true },
+        "passkey": { "enabled": true }
       }
     }
   }
