@@ -24,6 +24,7 @@ export function Dashboard({ lang }: { lang: Lang }) {
   const t = dicts[lang].board;
   const { board, error: loadError, refresh } = useBoard();
   const [selected, setSelected] = useState<string | null>(null);
+  const [qr, setQr] = useState(false);
   const [suggested, setSuggested] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -110,12 +111,17 @@ export function Dashboard({ lang }: { lang: Lang }) {
         {message && <p role="alert" className="mt-4 rounded-xl bg-alert-50 p-3 font-semibold text-alert-ink">{message}</p>}
 
         {storm && boats.length > 0 && (
-          <NextStep lang={lang} busy={busy} suggested={suggested} moves={moves} silentDemo={!own && boats.every((b) => b.state === "no_response")}
+          <NextStep lang={lang} busy={busy} suggested={suggested} moves={moves} silentDemo={!own && boats.filter((b) => b.state === "no_response").length > boats.length / 2}
             onRun={(kind) => {
               if (kind === "simulate") void run(() => call("simulate_owner_replies", { p_storm: storm.id }));
               else if (kind === "suggest") void suggest();
               else if (kind === "approve") void decide(moves.filter((m) => m.status === "proposed"), true);
               else panels.current?.scrollIntoView({ block: "start" });
+            }}
+            onPhone={() => {
+              setQr(true);
+              setSelected((boats.find((b) => b.owner_lang === lang) ?? boats[0]).id);
+              map.current?.scrollIntoView({ block: "start" });
             }} />
         )}
         <div className={`mt-5 grid items-start gap-5 ${wide ? "lg:grid-cols-2" : "xl:grid-cols-[minmax(0,1fr)_400px]"}`}>
@@ -123,13 +129,13 @@ export function Dashboard({ lang }: { lang: Lang }) {
             <div className="relative">
               <div className="overflow-x-auto">
                 <div style={{ minWidth: board.plan ? 860 : width * 0.62 }}>
-                  <MarinaMap lang={lang} plan={board.plan} slips={slips} boats={boats} moves={moves} calm={!storm} selected={selected} onSelect={setSelected} />
+                  <MarinaMap lang={lang} plan={board.plan} slips={slips} boats={boats} moves={moves} calm={!storm} selected={selected} onSelect={(id) => { setQr(false); setSelected(id); }} />
                 </div>
               </div>
               {boat && (
                 // Floats on the side that does not cover the selected boat.
                 <div className={`max-sm:p-3 sm:absolute sm:inset-y-3 sm:w-[340px] ${(boat.slip?.map_x ?? 0) > width / 2 ? "sm:left-3" : "sm:right-3"} pointer-events-none *:pointer-events-auto`}>
-                  <BoatCard key={boat.id} lang={lang} boat={boat} busy={busy} onClose={() => setSelected(null)}
+                  <BoatCard key={`${boat.id}${qr}`} lang={lang} boat={boat} busy={busy} qr={qr} onWatch={refresh} onClose={() => { setSelected(null); setQr(false); }}
                     share={own && storm ? { marina: marina.name, storm: storm.name } : undefined}
                     onRemove={own ? () => { if (confirm(dicts[lang].fleet.removeConfirm(boat.name))) void run(() => call("remove_boat", { p_boat: boat.id })); } : undefined}
                     onDepart={(plan) => run(() => call("mark_departed", { p_plan: plan }))} />
@@ -148,7 +154,8 @@ export function Dashboard({ lang }: { lang: Lang }) {
             {storm && (
               <>
                 <MovesPanel lang={lang} board={board} busy={busy} suggested={suggested}
-                  actions={{ suggest, decide, complete: (id) => run(() => call("complete_move", { p_move: id })) }} />
+                  actions={{ suggest, decide, complete: (id) => run(() => call("complete_move", { p_move: id })), refresh,
+                    setCrewLink: (on) => run(() => call("set_crew_link", { p_marina: marina.id, p_on: on })) }} />
                 <button className="btn w-full" disabled={busy} onClick={() => {
                   if (confirm(t.closeConfirm)) void run(() => call("close_storm", { p_storm: storm.id }));
                 }}>{t.close}</button>

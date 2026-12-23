@@ -12,8 +12,8 @@ function nextStep(silentDemo: boolean, suggested: boolean, moves: MoveRow[]): Ki
   return suggested || has("done") ? null : "suggest";
 }
 
-export function NextStep({ lang, busy, silentDemo, suggested, moves, onRun }: {
-  lang: Lang; busy: boolean; silentDemo: boolean; suggested: boolean; moves: MoveRow[]; onRun: (kind: Kind) => void;
+export function NextStep({ lang, busy, silentDemo, suggested, moves, onRun, onPhone }: {
+  lang: Lang; busy: boolean; silentDemo: boolean; suggested: boolean; moves: MoveRow[]; onRun: (kind: Kind) => void; onPhone: () => void;
 }) {
   const t = dicts[lang].next;
   const kind = nextStep(silentDemo, suggested, moves);
@@ -28,7 +28,10 @@ export function NextStep({ lang, busy, silentDemo, suggested, moves, onRun }: {
   return (
     <section className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl bg-water px-4 py-3 sm:px-5" aria-label={t.title}>
       <p><strong>{t.title}</strong> {text}</p>
-      <button className="btn btn-main max-sm:w-full" disabled={busy} onClick={() => onRun(kind)}>{label}</button>
+      <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:w-full">
+        {kind === "simulate" && <button className="btn" onClick={onPhone}>{t.phone}</button>}
+        <button className="btn btn-main" disabled={busy} onClick={() => onRun(kind)}>{label}</button>
+      </div>
     </section>
   );
 }

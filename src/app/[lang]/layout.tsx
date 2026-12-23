@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   return {
     title: { default: `Holdfast | ${t.tagline}`, template: "%s | Holdfast" },
     description: t.landing.intro,
-    icons: "/icon.svg",
+    icons: { icon: "/icon.svg", apple: "/icon-180.png" },
   };
 }
 

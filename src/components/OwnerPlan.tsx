@@ -1,60 +1,29 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { dicts, errorText, type Lang } from "@/i18n";
-import { call, errorCode } from "@/lib/backend";
+import { call } from "@/lib/backend";
+import { mergeAnswer, showAnswer, type Answer, type OwnerPlanData } from "@/lib/ownerPlan";
+import { useOutbox } from "@/lib/useOutbox";
 import { OwnerPhotos } from "./Photos";
-import type { PlanStatus } from "@/lib/board";
-
-type Decision = "stay" | "leave";
-export type OwnerPlanData = {
-  marina_name: string; timezone: string; storm_name: string; arrives_at: string; storm_status: "active" | "closed";
-  boat_name: string; slip_code: string | null; response: Decision | null; status: PlanStatus;
-  done: string[]; tasks: string[] | null; task_options: Record<Decision, string[]>;
-  signed_name: string | null; departed_at: string | null;
-};
 
 export function OwnerPlan({ lang, token, initial }: { lang: Lang; token: string; initial: OwnerPlanData }) {
   const t = dicts[lang].owner;
-  const [plan, setPlan] = useState(initial);
-  const [saving, setSaving] = useState<"idle" | "saving" | "saved">("idle");
-  const [error, setError] = useState("");
   const [name, setName] = useState("");
-  const saved = useRef(initial);
-  const queue = useRef(Promise.resolve());
-  const pending = useRef(0);
+  const { plan: saved, ops, status, stored, refused, add } = useOutbox<OwnerPlanData, Answer>({
+    key: `holdfast-plan-${token}`, initial,
+    load: () => call("get_owner_plan", { p_token: token }),
+    send: (answer) => call("submit_owner_plan", {
+      p_token: token, p_response: answer.response, p_done: answer.done, p_signed_name: answer.signedName ?? null,
+    }),
+  });
+  const plan = showAnswer(saved, ops.at(-1));
+  const save = (answer: Answer) => void add((waiting) => [mergeAnswer(waiting.at(-1), answer)]);
 
+  const waiting = status === "waiting";
+  const error = refused ? errorText(lang, refused.code) : waiting && !stored ? dicts[lang].errors.offline : "";
   const locked = plan.storm_status === "closed" || !!plan.departed_at;
   const left = plan.tasks ? plan.tasks.length - plan.done.length : 0;
-
-  /** Shows the change at once and saves in order, so quick taps on a slow phone never overwrite each other. */
-  function save(next: { response: Decision; done: string[]; signedName?: string }) {
-    const sameDecision = next.response === plan.response;
-    setPlan({
-      ...plan, response: next.response, done: next.done, tasks: plan.task_options[next.response],
-      signed_name: sameDecision ? plan.signed_name : null, status: "in_progress",
-    });
-    setSaving("saving");
-    setError("");
-    pending.current++;
-    queue.current = queue.current.then(async () => {
-      try {
-        saved.current = await call<OwnerPlanData>("submit_owner_plan", {
-          p_token: token, p_response: next.response, p_done: next.done, p_signed_name: next.signedName ?? null,
-        });
-        if (--pending.current === 0) {
-          setPlan(saved.current);
-          setSaving("saved");
-        }
-      } catch (e) {
-        pending.current--;
-        const code = errorCode(e);
-        setPlan(saved.current);
-        setSaving("idle");
-        setError(code === "offline" ? t.saveError : errorText(lang, code));
-      }
-    });
-  }
 
   const when = new Intl.DateTimeFormat(lang, {
     weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: plan.timezone,
@@ -137,13 +106,13 @@ export function OwnerPlan({ lang, token, initial }: { lang: Lang; token: string;
       {!locked && (plan.response || error) && (
         <div className={`fixed inset-x-0 bottom-0 ${error ? "bg-alert-ink text-paper" : plan.status === "ready" ? "bg-primary text-paper" : "bg-side text-paper"}`}>
           <div className="mx-auto flex max-w-xl items-center justify-between gap-4 px-4 py-4" role="status">
-            {error ? <strong>{error}</strong> : (
+            {error || waiting ? <strong>{error || dicts[lang].offline.waiting}</strong> : (
               <>
                 <span>
                   <strong className="block">{plan.status === "ready" ? t.readyTitle : left ? t.pending(left) : t.needSign}</strong>
                   {plan.status === "ready" && t.readyText}
                 </span>
-                <span>{saving === "saving" ? t.saving : saving === "saved" ? t.saved : ""}</span>
+                <span>{status === "sending" ? t.saving : status === "saved" ? t.saved : ""}</span>
               </>
             )}
           </div>

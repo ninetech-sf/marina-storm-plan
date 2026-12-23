@@ -1,19 +1,19 @@
 "use client";
 
-import { useState } from "react";
 import { whatsappLink, type BoardBoat } from "@/lib/board";
 import { dicts, type Lang } from "@/i18n";
+import { CopyButton } from "../CopyButton";
 import { StaffPhotos } from "../Photos";
+import { QrButton } from "../Qr";
 import { StateTag } from "../StateTag";
 
-export function BoatCard({ lang, boat, busy, share, onDepart, onRemove, onClose }: {
-  lang: Lang; boat: BoardBoat; busy: boolean;
+export function BoatCard({ lang, boat, busy, qr, share, onWatch, onDepart, onRemove, onClose }: {
+  lang: Lang; boat: BoardBoat; busy: boolean; qr: boolean;
   /** Names for the message to the owner. */
   share?: { marina: string; storm: string };
-  onDepart: (planId: string) => void; onRemove?: () => void; onClose: () => void;
+  onWatch: () => void; onDepart: (planId: string) => void; onRemove?: () => void; onClose: () => void;
 }) {
   const t = dicts[lang].boat;
-  const [copied, setCopied] = useState(false);
   const plan = boat.plan;
   const path = plan && `/${boat.owner_lang}/p/${plan.token}`;
   const facts = [
@@ -47,13 +47,8 @@ export function BoatCard({ lang, boat, busy, share, onDepart, onRemove, onClose 
               </a>
             )}
             <a className="btn" href={path} target="_blank" rel="noreferrer">{t.openPage}</a>
-            <button className="btn" onClick={async () => {
-              await navigator.clipboard.writeText(location.origin + path);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
-            }}>
-              {copied ? t.copied : t.copyLink}
-            </button>
+            <CopyButton lang={lang} path={path} />
+            <QrButton lang={lang} path={path} open={qr} onWatch={onWatch} />
           </>
         )}
         {plan?.response === "leave" && !plan.departed_at && (
