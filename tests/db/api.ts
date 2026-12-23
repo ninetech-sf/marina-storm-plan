@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 const { local } = JSON.parse(readFileSync("amplify.local.json", "utf8"));
 const apikey = "hpk_v1.local";
-const origin = `http://localhost:${local.frontend_port}`;
+export const origin = `http://localhost:${local.frontend_port}`;
 
 export type Row = Record<string, unknown>;
 export type Reply<T = Row[]> = { status: number; body: T; error?: string };
@@ -38,8 +38,11 @@ export const anon = new Api();
 
 const headers = { apikey, origin, "content-type": "application/json" };
 export const newEmail = (name: string) => `test-${name}-${crypto.randomUUID().slice(0, 8)}@example.com`;
-export const auth = (path: string, body: Row) =>
-  fetch(`${local.endpoint}/auth/${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+const cookies = (from: Response[]) => ({ cookie: from.flatMap((r) => r.headers.getSetCookie()).map((c) => c.split(";")[0]).join("; ") });
+export const auth = (path: string, body: Row, as: Response[] = []) =>
+  fetch(`${local.endpoint}/auth/${path}`, { method: "POST", headers: { ...headers, ...cookies(as) }, body: JSON.stringify(body) });
+export const authGet = (path: string, ...as: Response[]) =>
+  fetch(`${local.endpoint}/auth/${path}`, { headers: { ...headers, ...cookies(as) } });
 
 /** An account nobody confirmed, like the ones the demo creates. */
 export async function signUp(name: string): Promise<Api> {
@@ -67,9 +70,7 @@ export async function requestCode(email: string): Promise<string> {
   throw new Error("no email arrived");
 }
 
-const askToken = (res: Response) => fetch(`${local.endpoint}/auth/token`, {
-  headers: { ...headers, cookie: res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ") },
-});
+const askToken = (res: Response) => authGet("token", res);
 export const stillSignedIn = async (res: Response) => (await askToken(res)).ok;
 
 async function session(email: string, res: Response): Promise<Api> {
@@ -80,7 +81,7 @@ async function session(email: string, res: Response): Promise<Api> {
 }
 
 /** Deletes only the user this test created; its demo marina goes with it. */
-export function removeUser(user: Api) {
+export function removeUser(user: { readonly email?: string }) {
   execFileSync("aws", ["amplifygen3", "local", "backend", "user", "delete", "--email", user.email!, "--yes"], {
     stdio: "ignore",
   });

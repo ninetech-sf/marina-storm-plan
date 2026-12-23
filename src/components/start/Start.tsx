@@ -15,6 +15,7 @@ export function Start({ lang }: { lang: Lang }) {
   const [error, setError] = useState("");
 
   const enter = useCallback(async () => {
+    setError("");
     try {
       const found = await currentUser();
       if (found && (await hasMarina())) router.replace(`/${lang}/marina`);
@@ -37,7 +38,7 @@ export function Start({ lang }: { lang: Lang }) {
         )}
       </Header>
       {user ? <MarinaForm lang={lang} email={user.email} onCreated={() => router.replace(`/${lang}/marina`)} />
-        : user === null ? <SignIn lang={lang} onDone={enter} />
+        : user === null ? <SignIn lang={lang} onDone={enter} failure={error} />
         : <p className="px-4 py-20 text-center text-lg" role="status">{error || t.board.loading}</p>}
     </div>
   );
