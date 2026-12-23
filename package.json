@@ -17,15 +17,18 @@
     "@aws-amplifygen3/db-js": "^1.0.0",
     "@aws-amplifygen3/postgrest-js": "^1.0.0",
     "next": "16.5.3",
+    "papaparse": "^5.7.2",
     "pdfjs-dist": "^6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "read-excel-file": "^9.3.32",
     "uqr": "^0.1.3"
   },
   "devDependencies": {
     "@aws-amplifygen3/adapter-nextjs": "^1.1.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
+    "@types/papaparse": "^5.5.3",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
