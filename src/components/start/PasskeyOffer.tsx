@@ -13,7 +13,7 @@ export function passkeyFailure(failure: Failure): Failure {
 }
 
 /** Shown after signing in with a code: add a passkey for next time, or remove the one on a lost device. */
-export function PasskeyOffer({ lang, onDone }: { lang: Lang; onDone: () => Promise<void> }) {
+export function PasskeyOffer({ lang, onDone, failure }: { lang: Lang; onDone: () => Promise<void>; failure: string }) {
   const t = dicts[lang].start;
   const [saved, setSaved] = useState<{ id: string; createdAt?: string }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -26,10 +26,10 @@ export function PasskeyOffer({ lang, onDone }: { lang: Lang; onDone: () => Promi
   async function run(action: () => Promise<Failure>) {
     setBusy(true);
     setError("");
-    const failure = await action();
-    if (failure) setError(errorText(lang, failure.status === 0 ? "offline" : failure.code));
+    const refused = await action();
+    if (refused) setError(errorText(lang, refused.status === 0 ? "offline" : refused.code));
     setBusy(false);
-    return !failure;
+    return !refused;
   }
   const add = async () => {
     if (await run(async () => passkeyFailure((await backend().auth.passkey.addPasskey()).error))) await onDone();
@@ -44,7 +44,7 @@ export function PasskeyOffer({ lang, onDone }: { lang: Lang; onDone: () => Promi
       <section className="panel p-5 sm:p-7">
         <h1 className="display text-3xl">{t.passkeyTitle}</h1>
         <p className="mt-3 text-muted">{t.passkeyText}</p>
-        {error && <p role="alert" className="mt-4 rounded-xl bg-alert-50 p-3 font-semibold text-alert-ink">{error}</p>}
+        {(error || failure) && <p role="alert" className="mt-4 rounded-xl bg-alert-50 p-3 font-semibold text-alert-ink">{error || failure}</p>}
         <button type="button" className="btn btn-main mt-5 w-full" disabled={busy} onClick={add}>{t.passkeyAdd}</button>
         <button type="button" className="btn mt-2 w-full" disabled={busy} onClick={onDone}>{t.passkeyLater}</button>
         {saved.length > 0 && (

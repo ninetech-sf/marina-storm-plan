@@ -7,7 +7,7 @@ import { PasskeyOffer, passkeyFailure } from "./PasskeyOffer";
 
 type Failure = { status?: number; code?: string } | null;
 
-export function SignIn({ lang, onDone }: { lang: Lang; onDone: () => Promise<void> }) {
+export function SignIn({ lang, onDone, failure }: { lang: Lang; onDone: () => Promise<void>; failure: string }) {
   const t = dicts[lang].start;
   const [providers, setProviders] = useState<{ id: string; name: string }[]>([]);
   const [passkeys, setPasskeys] = useState(false);
@@ -30,10 +30,10 @@ export function SignIn({ lang, onDone }: { lang: Lang; onDone: () => Promise<voi
   async function run(action: () => Promise<Failure>) {
     setBusy(true);
     setError("");
-    const failure = await action();
-    if (failure) setError(errorText(lang, failure.status === 0 ? "offline" : failure.code));
+    const refused = await action();
+    if (refused) setError(errorText(lang, refused.status === 0 ? "offline" : refused.code));
     setBusy(false);
-    return !failure;
+    return !refused;
   }
 
   async function submit(e: FormEvent) {
@@ -52,12 +52,12 @@ export function SignIn({ lang, onDone }: { lang: Lang; onDone: () => Promise<voi
   }
 
   const social = (provider: string) => run(async () => {
-    const { data, error: failure } = await backend().auth.signIn.social({ provider, callbackURL: `${location.origin}/${lang}/start` });
+    const { data, error: refused } = await backend().auth.signIn.social({ provider, callbackURL: `${location.origin}/${lang}/start` });
     if (data?.url) location.assign(data.url);
-    return failure;
+    return refused;
   });
 
-  if (offer) return <PasskeyOffer lang={lang} onDone={onDone} />;
+  if (offer) return <PasskeyOffer lang={lang} onDone={onDone} failure={failure} />;
   return (
     <main className="mx-auto max-w-md px-4 py-10 sm:py-16">
       <form className="panel p-5 sm:p-7" onSubmit={submit}>
@@ -86,7 +86,7 @@ export function SignIn({ lang, onDone }: { lang: Lang; onDone: () => Promise<voi
               onChange={(e) => setEmail(e.target.value)} className="field mt-1 w-full text-base" />
           </>
         )}
-        {error && <p role="alert" className="mt-4 rounded-xl bg-alert-50 p-3 font-semibold text-alert-ink">{error}</p>}
+        {(error || failure) && <p role="alert" className="mt-4 rounded-xl bg-alert-50 p-3 font-semibold text-alert-ink">{error || failure}</p>}
         <button className="btn btn-main mt-5 w-full" disabled={busy}>{sent ? t.signIn : t.sendCode}</button>
         {sent && (
           <button type="button" className="btn mt-2 w-full" onClick={() => { setSent(false); setCode(""); setError(""); }}>{t.otherEmail}</button>
