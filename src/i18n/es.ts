@@ -226,6 +226,8 @@ export const es: Dict = {
   crew: {
     title: "Cuadrilla de muelle",
     progress: (d: number, n: number) => `${d} de ${n} botes movidos`,
+    movedBy: "Movido por", changeName: "Cambiar", yourName: "Tu nombre", saveName: "Guardar",
+    nameWhy: "La marina verá quién movió cada bote. Se pide una sola vez en este teléfono.",
     next: "Siguiente bote", then: "Después", done: "Movidos", markDone: "Marcar como movido",
     confirm: (boat: string, slip: string) => `¿${boat} ya está en el slip ${slip}?`,
     calm: "No hay una tormenta activa. Los botes por mover aparecerán aquí.",

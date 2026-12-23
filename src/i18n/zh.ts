@@ -221,6 +221,8 @@ export const zh: Dict = {
   crew: {
     title: "码头作业组",
     progress: (d: number, n: number) => `已移动 ${d} / ${n} 艘船`,
+    movedBy: "移动人", changeName: "更改", yourName: "您的姓名", saveName: "保存",
+    nameWhy: "码头会看到每艘船由谁移动。此手机只需填写一次。",
     next: "下一艘船", then: "之后", done: "已移动", markDone: "标记为已移动",
     confirm: (boat: string, slip: string) => `${boat} 已经停到 ${slip} 泊位了吗？`,
     calm: "目前没有风暴。需要移动的船只会显示在这里。",

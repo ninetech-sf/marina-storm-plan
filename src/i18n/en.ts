@@ -229,6 +229,8 @@ export const en = {
   crew: {
     title: "Dock crew",
     progress: (d: number, n: number) => `${d} of ${n} boats moved`,
+    movedBy: "Moved by", changeName: "Change", yourName: "Your name", saveName: "Save",
+    nameWhy: "The marina will see who moved each boat. Asked once on this phone.",
     next: "Next boat", then: "After that", done: "Moved", markDone: "Mark as moved",
     confirm: (boat: string, slip: string) => `Is ${boat} now in slip ${slip}?`,
     calm: "No active storm. The boats to move will appear here.",

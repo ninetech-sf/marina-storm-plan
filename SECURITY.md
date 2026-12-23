@@ -9,7 +9,7 @@ To report a problem, use **Security → Report a vulnerability** on this reposit
 | One marina reads another's boats | Row level security on every table | `storm-plan.test.ts`, `own-marina.test.ts` |
 | A browser writes data directly | No write grants. Every change goes through a database function that checks membership and the rules again | `storm-plan.test.ts` |
 | Someone guesses an owner link | 64 random hex characters; the page shows one boat, never contact details | `storm-plan.test.ts` |
-| A crew link reaches the wrong person | 64 random hex characters. It shows approved moves and boat sizes, never people, and can only mark those moves as done. The marina can turn it off or replace it | `crew.test.ts` |
+| A crew link reaches the wrong person | 64 random hex characters. It shows approved moves and boat sizes, never people, and can only mark those moves as done, with the name typed on the phone, which only the marina sees. The marina can turn it off or replace it | `crew.test.ts` |
 | A phone sends an old or repeated change | Every rule is checked again when it arrives; repeating it changes nothing, and the time cannot be in the future or before the approval | `crew.test.ts`, `outbox.test.ts` |
 | Someone registers another person's email first | Signing in with the emailed code removes the earlier password and closes its sessions | `own-marina.test.ts` |
 | Guessing a sign-in code | The code dies after three misses | `own-marina.test.ts` |

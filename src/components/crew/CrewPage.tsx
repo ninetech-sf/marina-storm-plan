@@ -6,6 +6,8 @@ import { call } from "@/lib/backend";
 import { timeLeft } from "@/lib/board";
 import { showDone, type CrewMove, type CrewPlan, type DoneOp } from "@/lib/crew";
 import { useOutbox } from "@/lib/useOutbox";
+import { useCrewName } from "@/lib/useCrewName";
+import { CrewName } from "./CrewName";
 import { InstallHint } from "./InstallHint";
 
 /** Big targets and few words: it is read on a dock, in the wind, with wet hands. */
@@ -14,8 +16,9 @@ export function CrewPage({ lang, token, initial, loadedAt }: { lang: Lang; token
   const { plan: saved, ops, offline, stored, refused, add } = useOutbox<CrewPlan, DoneOp>({
     key: `holdfast-crew-${token}`, initial, poll: true,
     load: () => call("get_crew_plan", { p_token: token }),
-    send: (op) => call("complete_crew_move", { p_token: token, p_move: op.move, p_done_at: op.at }),
+    send: (op) => call("complete_crew_move", { p_token: token, p_move: op.move, p_done_at: op.at, p_by: op.by }),
   });
+  const [name, setName] = useCrewName();
   // A page opened without signal carries the time of an older visit, so the phone's own clock counts down.
   const [now, setNow] = useState(loadedAt);
   useEffect(() => {
@@ -38,7 +41,7 @@ export function CrewPage({ lang, token, initial, loadedAt }: { lang: Lang; token
   }
 
   const mark = (m: CrewMove) => {
-    if (confirm(t.confirm(m.boat, m.to))) void add((list) => [...list, { move: m.id, at: new Date().toISOString() }]);
+    if (confirm(t.confirm(m.boat, m.to))) void add((list) => [...list, { move: m.id, at: new Date().toISOString(), by: name }]);
   };
   const size = (m: CrewMove) => `${m.length_ft} × ${m.beam_ft} × ${m.draft_ft} ft`;
   const refusedBoat = plan.moves.find((m) => m.id === refused?.op?.move)?.boat;
@@ -72,6 +75,7 @@ export function CrewPage({ lang, token, initial, loadedAt }: { lang: Lang; token
           : !plan.moves.length ? <p className="text-lg">{t.none}</p>
           : !next && <p className="rounded-xl bg-primary-50 p-4 text-lg font-semibold text-primary-hover">✓ {t.allDone}</p>}
 
+        {next && name !== undefined && <CrewName lang={lang} name={name} onSave={setName} />}
         {next && (
           <section className="panel p-5" aria-labelledby="next-boat">
             <p className="font-semibold text-muted">{t.next}</p>
@@ -80,7 +84,7 @@ export function CrewPage({ lang, token, initial, loadedAt }: { lang: Lang; token
             <p className="mt-4 flex items-center gap-4 text-5xl font-extrabold tracking-tight">
               <span className="text-muted">{next.from}</span><span aria-hidden>→</span><span className="text-primary">{next.to}</span>
             </p>
-            <button className="btn btn-main mt-5 min-h-16 w-full text-xl" onClick={() => mark(next)}>{t.markDone}</button>
+            {name && <button className="btn btn-main mt-5 min-h-16 w-full text-xl" onClick={() => mark(next)}>{t.markDone}</button>}
           </section>
         )}
         {then.length > 0 && (
@@ -90,7 +94,7 @@ export function CrewPage({ lang, token, initial, loadedAt }: { lang: Lang; token
               {then.map((m) => (
                 <li key={m.id} className="flex items-center justify-between gap-3 border-t border-line py-3">
                   <p><strong className="block text-lg">{m.boat}</strong><span className="text-lg">{m.from} → <strong>{m.to}</strong></span><span className="block text-muted">{size(m)}</span></p>
-                  <button className="btn min-h-12 shrink-0" aria-label={`${t.markDone}: ${m.boat}`} onClick={() => mark(m)}>{t.markDone}</button>
+                  {name && <button className="btn min-h-12 shrink-0" aria-label={`${t.markDone}: ${m.boat}`} onClick={() => mark(m)}>{t.markDone}</button>}
                 </li>
               ))}
             </ul>

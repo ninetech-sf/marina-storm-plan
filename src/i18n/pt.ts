@@ -222,6 +222,8 @@ export const pt: Dict = {
   crew: {
     title: "Equipe do cais",
     progress: (d: number, n: number) => `${d} de ${n} barcos movidos`,
+    movedBy: "Movido por", changeName: "Alterar", yourName: "Seu nome", saveName: "Salvar",
+    nameWhy: "A marina verá quem moveu cada barco. Pedido uma só vez neste telefone.",
     next: "Próximo barco", then: "Depois", done: "Movidos", markDone: "Marcar como movido",
     confirm: (boat: string, slip: string) => `${boat} já está na vaga ${slip}?`,
     calm: "Não há tempestade ativa. Os barcos a mover aparecerão aqui.",
