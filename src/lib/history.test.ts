@@ -4,7 +4,7 @@ import { stormTotals, type PastStorm } from "./history";
 const storm = (over: Partial<PastStorm>): PastStorm => ({
   id: "s", name: "S", arrives_at: "", activated_at: "", closed_at: "2026-09-01", boats: 10, answered: 9, ready: 6, departed: 2, photos: 0, answer_minutes: 30, moves: [], ...over,
 });
-const move = (status: PastStorm["moves"][number]["status"]) => ({ id: status, boat: "", from: "", to: "", status, decided_by: null, decided_at: null, done_at: null });
+const move = (status: PastStorm["moves"][number]["status"]) => ({ id: status, boat: "", from: "", to: "", status, decided_by: null, decided_at: null, done_at: null, done_by: null });
 
 it("adds up finished storms and leaves the active one out of the safe rate", () => {
   const storms = [storm({ closed_at: null, ready: 0, departed: 0, answer_minutes: 40 }), storm({ moves: [move("done"), move("rejected")] }), storm({ boats: 30, ready: 30, departed: 0, answer_minutes: 90 })];

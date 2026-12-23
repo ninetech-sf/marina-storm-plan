@@ -3,7 +3,7 @@ import type { MoveRow } from "./board";
 export type PastStorm = {
   id: string; name: string; arrives_at: string; activated_at: string; closed_at: string | null;
   boats: number; answered: number; ready: number; departed: number; photos: number; answer_minutes: number | null;
-  moves: { id: string; boat: string; from: string; to: string; status: MoveRow["status"]; decided_by: string | null; decided_at: string | null; done_at: string | null }[];
+  moves: { id: string; boat: string; from: string; to: string; status: MoveRow["status"]; decided_by: string | null; decided_at: string | null; done_at: string | null; done_by: string | null }[];
 };
 
 /** Safe means ready in its slip or gone before the storm. Only finished storms count for the rate and the time. */

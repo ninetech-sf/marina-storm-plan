@@ -17,6 +17,7 @@ export type PlanRow = {
 export type MoveRow = {
   id: string; boat_id: string; from_slip_id: string; to_slip_id: string;
   status: "proposed" | "approved" | "rejected" | "cancelled" | "done";
+  done_at?: string | null; done_by?: string | null;
 };
 export type BoatState = PlanStatus | "departed";
 export type BoardBoat = BoatRow & { plan?: PlanRow; slip?: SlipRow; state: BoatState };

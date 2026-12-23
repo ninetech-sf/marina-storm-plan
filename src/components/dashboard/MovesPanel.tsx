@@ -28,11 +28,14 @@ export function MovesPanel({ lang, board, busy, suggested, actions }: {
   const { unplaced } = planRelocation(slips, planned);
   const started = suggested || proposed.length + approved.length + done.length > 0;
 
+  const time = new Intl.DateTimeFormat(lang, { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: board.marina.timezone });
+
   const row = (m: MoveRow, buttons?: React.ReactNode) => (
     <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line py-3">
       <p>
         <span className="font-semibold">{boats.get(m.boat_id)?.name}</span>
         <span className="block text-muted">{code.get(m.from_slip_id)} → <strong className="text-ink">{code.get(m.to_slip_id)}</strong></span>
+        {m.done_at && <span className="block text-sm text-muted">{[m.done_by, time.format(new Date(m.done_at))].filter(Boolean).join(", ")}</span>}
       </p>
       {buttons && <div className="flex gap-2">{buttons}</div>}
     </li>

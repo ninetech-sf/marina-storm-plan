@@ -100,16 +100,16 @@ function Storm({ lang, storm, timezone, open }: { lang: Lang; storm: PastStorm; 
         <details className="mt-4" open={open}>
           <summary className="flex min-h-11 cursor-pointer items-center font-bold">{t.history.moves(storm.moves.length)}</summary>
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t.history.moves(storm.moves.length)}>
-            <table className="w-full min-w-[640px] text-left">
+            <table className="w-full min-w-[760px] text-left">
               <thead className="text-sm text-muted">
-                <tr>{[t.sheet.boat, t.sheet.from, t.sheet.to, t.sheet.state, t.history.decidedBy, t.history.decidedAt, t.history.doneAt].map((h) => <th key={h} className="py-2 pr-4 font-semibold">{h}</th>)}</tr>
+                <tr>{[t.sheet.boat, t.sheet.from, t.sheet.to, t.sheet.state, t.history.decidedBy, t.history.decidedAt, t.history.doneAt, t.crew.movedBy].map((h) => <th key={h} className="py-2 pr-4 font-semibold">{h}</th>)}</tr>
               </thead>
               <tbody>
                 {storm.moves.map((m) => (
                   <tr key={m.id} className="border-t border-line">
                     <td className="py-2 pr-4 font-semibold">{m.boat}</td><td className="pr-4">{m.from}</td><td className="pr-4">{m.to}</td>
                     <td className="pr-4">{t.history.moveStates[m.status]}</td><td className="pr-4">{m.decided_by ?? "-"}</td>
-                    <td className="pr-4 whitespace-nowrap">{date(m.decided_at)}</td><td className="whitespace-nowrap">{date(m.done_at)}</td>
+                    <td className="pr-4 whitespace-nowrap">{date(m.decided_at)}</td><td className="pr-4 whitespace-nowrap">{date(m.done_at)}</td><td>{m.done_by ?? "-"}</td>
                   </tr>
                 ))}
               </tbody>

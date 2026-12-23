@@ -43,7 +43,7 @@ it("counts what happened in a storm, newest first", async () => {
   expect((await history()).body[0].closed_at).not.toBeNull();
 });
 
-it("says who approved each move and when it was done", async () => {
+it("says who approved each move, who did it and when", async () => {
   const storm = (await staff.rpc<string>("activate_storm", { p_marina: marina, p_name: "Moves", p_arrives_at: new Date(Date.now() + 9e7).toISOString() })).body;
   const [boat] = (await staff.get("boats?select=id,name,slips!inner(code)&slips.exposure=eq.3&length_ft=lte.45&beam_ft=lte.15&draft_ft=lte.8&limit=1")).body;
   const [slip] = (await staff.get("slips?code=eq.A3")).body;
@@ -52,7 +52,7 @@ it("says who approved each move and when it was done", async () => {
   await staff.rpc("decide_move", { p_move: move.id, p_approve: true });
   await staff.rpc("complete_move", { p_move: move.id });
   const [{ moves }] = (await history()).body;
-  expect(moves).toMatchObject([{ boat: boat.name, from: (boat.slips as Row).code, to: "A3", status: "done", decided_by: "history" }]);
+  expect(moves).toMatchObject([{ boat: boat.name, from: (boat.slips as Row).code, to: "A3", status: "done", decided_by: "history", done_by: "history" }]);
   expect(moves[0].decided_at && moves[0].done_at).toBeTruthy();
 });
 

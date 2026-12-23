@@ -3,7 +3,7 @@ export type CrewMove = {
   status: "approved" | "done"; done_at: string | null;
 };
 export type CrewPlan = { marina_name: string; timezone: string; storm_name: string | null; arrives_at: string | null; moves: CrewMove[] };
-export type DoneOp = { move: string; at: string };
+export type DoneOp = { move: string; at: string; by?: string };
 
 /** The plan with the moves this phone has marked, sent or not. */
 export function showDone(plan: CrewPlan, ops: DoneOp[]): CrewPlan {
