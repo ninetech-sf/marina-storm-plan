@@ -62,7 +62,7 @@ tests/db/            access and business rules, tested through the data API
 
 The project was developed in Claude Code with the `aws-amplify` skill from the AWS Agent Toolkit. The skill guided the project setup, the local stack, the migrations and access rules, the browser client and the preview deployments. A person chose the idea, the scope and the design direction, and approved the data model and permissions.
 
-This extract from the Claude Code session log shows the install command and the skill guides read before the first commits:
+This extract from the Claude Code session log shows the install command and the skill guides read alongside the first commits:
 
 ![Install output of the aws-amplify skill, and a timeline of the skill guides read next to the first four commits](docs/images/amplify-skill.png)
 
