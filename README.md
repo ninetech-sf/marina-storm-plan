@@ -6,6 +6,8 @@ Built by Ninetech for the AWS **Amplify Your Ideas** competition, Social Good ca
 
 **Try it:** https://marina-storm-plan.amplify.app (no sign-up; the first visit after a quiet period can take a few seconds)
 
+**Short film (49 seconds):** https://youtu.be/G4G6heG9UGc. The scenes with people are AI-generated; the app screens are real.
+
 ## Two-minute tour
 
 1. Select **Try the demo marina**. You get your own private marina with 128 slips and 84 fictional boats.
