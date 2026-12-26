@@ -211,6 +211,7 @@ export const fr: Dict = {
     empty: "Tous les autres bateaux sont prêts.",
     call: "Appeler",
   },
+  builtWith: "Conçu avec AWS Amplify",
   boat: {
     slip: "Place", size: "Longueur × largeur × tirant d’eau", owner: "Propriétaire", decision: "Décision",
     stay: "Reste", leave: "Part", undecided: "Pas encore décidé",

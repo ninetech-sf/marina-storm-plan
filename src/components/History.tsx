@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { dicts, errorText, type Lang } from "@/i18n";
 import { backend, call, errorCode } from "@/lib/backend";
 import { stormTotals, type PastStorm } from "@/lib/history";
+import { BuiltWith } from "./BuiltWith";
 import { Header } from "./Header";
 
 type Loaded = { name: string; timezone: string; storms: PastStorm[] };
@@ -43,6 +44,7 @@ export function History({ lang }: { lang: Lang }) {
           </>
         )}
       </main>
+      <BuiltWith lang={lang} />
     </div>
   );
 }

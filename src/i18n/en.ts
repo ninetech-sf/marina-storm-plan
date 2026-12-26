@@ -218,6 +218,7 @@ export const en = {
     empty: "Every remaining boat is ready.",
     call: "Call",
   },
+  builtWith: "Built with AWS Amplify",
   boat: {
     slip: "Slip", size: "Length × beam × draft", owner: "Owner", decision: "Decision",
     stay: "Staying", leave: "Leaving", undecided: "Not decided",

@@ -32,5 +32,6 @@ Redrawing photos also drops the location that phones store in them.
 - Signing up with a password tells whether an email already has an account. The app itself signs people in by emailed code, which does not; the one-click demo needs the password sign-up.
 - Whoever holds an owner link can answer for that boat, as with a paper form. That includes staff who open it signed out. The marina sees every answer and can call the owner.
 - Owner and crew pages keep a copy of their own plan on the phone that opened them, so whoever unlocks that phone can read it.
+- Earlier versions of the app stay reachable at their own addresses. They use the same backend, so the same rules apply.
 - The data API describes its functions to anyone who asks. It reveals names, not data.
 - Holdfast has not had an outside security review.

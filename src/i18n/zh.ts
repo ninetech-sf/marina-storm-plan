@@ -210,6 +210,7 @@ export const zh: Dict = {
     empty: "其余船只都已准备好。",
     call: "致电",
   },
+  builtWith: "基于 AWS Amplify 构建",
   boat: {
     slip: "泊位", size: "长度 × 宽度 × 吃水", owner: "船主", decision: "决定",
     stay: "留下", leave: "离开", undecided: "未决定",

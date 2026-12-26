@@ -45,6 +45,7 @@ export default async function Landing({ params }: PageProps<"/[lang]">) {
         <div className="mx-auto max-w-[1320px] space-y-2">
           <p className="font-semibold">{t.safety}</p>
           <p className="text-side-ink">{t.footer}</p>
+          <p className="text-sm text-side-ink">{dicts[lang].builtWith}</p>
         </div>
       </footer>
     </>
