@@ -310,7 +310,7 @@ export const en = {
     INVALID_PHOTO: "We could not use that picture. Try another one.",
     TOO_MANY_PHOTOS: "There are already two photos for this moment.",
     PHOTOS_FULL: "There is no more room for photos in this marina.",
-    DEMO_FULL: "The demo is very busy today. Try again tomorrow.",
+    DEMO_FULL: "The demo is very busy right now. Try again in an hour.",
     SLIP_TAKEN: "That slip was just taken. Suggest moves again.",
     BOAT_LEAVING: "That owner has decided to leave. Suggest moves again.",
     BOAT_ALREADY_MOVING: "That boat already has an approved move.",

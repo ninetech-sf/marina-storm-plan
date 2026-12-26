@@ -302,7 +302,7 @@ export const zh: Dict = {
     INVALID_PHOTO: "无法使用这张图片，请换一张。",
     TOO_MANY_PHOTOS: "此阶段已有两张照片。",
     PHOTOS_FULL: "此码头没有更多空间存放照片。",
-    DEMO_FULL: "今天演示非常繁忙，请明天再试。",
+    DEMO_FULL: "目前演示非常繁忙，请一小时后再试。",
     SLIP_TAKEN: "该泊位刚被占用，请重新获取建议。",
     BOAT_LEAVING: "该船主已决定离开，请重新获取建议。",
     BOAT_ALREADY_MOVING: "这艘船已有批准的移动。",

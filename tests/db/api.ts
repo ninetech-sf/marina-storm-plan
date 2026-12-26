@@ -91,3 +91,17 @@ export function removeUser(user: { readonly email?: string }) {
 export function sql(query: string) {
   execFileSync("aws", ["amplifygen3", "local", "db", "query", query], { stdio: "ignore" });
 }
+
+/** Runs a block as the database admin, gives back what it puts in `result`, and undoes all of it. */
+export function rehearse(declare: string, block: string): string {
+  const query = `do $$ declare result text; ${declare} begin ${block} raise exception 'RESULT<%>', result; end $$;`;
+  try {
+    execFileSync("aws", ["amplifygen3", "local", "db", "query", query], { encoding: "utf8", stdio: "pipe" });
+  } catch (e) {
+    const { stdout, stderr } = e as { stdout: string; stderr: string };
+    const found = (stdout + stderr).match(/RESULT<([^>]*)>/);
+    if (found) return found[1];
+    throw new Error(stdout + stderr);
+  }
+  throw new Error("the block did not end");
+}
