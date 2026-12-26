@@ -18,7 +18,7 @@ export const en = {
       ["Owners answer from their phone", "A private link, in their own language. They choose to leave or stay, work through the checklist and sign."],
       ["Approve safer slips", "Holdfast works out the best moves for the whole marina at once. Nothing changes until your team approves."],
     ],
-    footer: "Built by Ninetech for the AWS Amplify Your Ideas competition. The demo marina, boats and people are fictional.",
+    footer: "Built by Carlos Luna for the AWS Amplify Your Ideas competition. The demo marina, boats and people are fictional.",
     safety: "Holdfast helps organize preparation. Always follow official warnings and evacuation orders.",
   },
   start: {

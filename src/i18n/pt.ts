@@ -17,7 +17,7 @@ export const pt: Dict = {
       ["Os donos respondem pelo celular", "Um link privado, no idioma de cada um. Eles decidem sair ou ficar, completam a lista e assinam."],
       ["Aprove vagas mais seguras", "O Holdfast calcula os melhores movimentos para a marina inteira de uma vez. Nada muda até sua equipe aprovar."],
     ],
-    footer: "Criado pela Ninetech para a competição AWS Amplify Your Ideas. A marina, os barcos e as pessoas da demonstração são fictícios.",
+    footer: "Criado por Carlos Luna para a competição AWS Amplify Your Ideas. A marina, os barcos e as pessoas da demonstração são fictícios.",
     safety: "O Holdfast ajuda a organizar a preparação. Siga sempre os avisos oficiais e as ordens de evacuação.",
   },
   start: {

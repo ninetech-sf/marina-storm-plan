@@ -16,7 +16,7 @@ export const zh: Dict = {
       ["船主用手机回复", "私人链接，使用船主自己的语言。船主选择离开或留下，完成清单并签名。"],
       ["批准更安全的泊位", "Holdfast 一次性为整个码头计算最佳移动方案。未经您的团队批准，不会有任何改变。"],
     ],
-    footer: "由 Ninetech 为 AWS Amplify Your Ideas 竞赛制作。演示中的码头、船只和人物均为虚构。",
+    footer: "由 Carlos Luna 为 AWS Amplify Your Ideas 竞赛制作。演示中的码头、船只和人物均为虚构。",
     safety: "Holdfast 帮助您组织准备工作。请始终遵守官方警报和疏散命令。",
   },
   start: {
