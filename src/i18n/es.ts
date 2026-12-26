@@ -307,7 +307,7 @@ export const es: Dict = {
     INVALID_PHOTO: "No pudimos usar esa imagen. Prueba con otra.",
     TOO_MANY_PHOTOS: "Ya hay dos fotos de este momento.",
     PHOTOS_FULL: "Esta marina ya no tiene espacio para más fotos.",
-    DEMO_FULL: "La demo está muy ocupada hoy. Intenta de nuevo mañana.",
+    DEMO_FULL: "La demo está muy ocupada ahora. Intenta de nuevo en una hora.",
     SLIP_TAKEN: "Ese slip se acaba de ocupar. Sugiere los movimientos de nuevo.",
     BOAT_LEAVING: "Ese dueño decidió irse. Sugiere los movimientos de nuevo.",
     BOAT_ALREADY_MOVING: "Ese bote ya tiene un movimiento aprobado.",

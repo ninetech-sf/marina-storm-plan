@@ -17,7 +17,7 @@ To report a problem, use **Security → Report a vulnerability** on this reposit
 | Script inside a photo or plan | Only JPEG is stored, redrawn in the browser and checked by the database | `photos.test.ts`, `marina-plan.test.ts` |
 | Names that hide or disguise text | Control and direction characters are refused | `security.test.ts` |
 | An imported file brings bad or repeated data | The file is read in the browser and never uploaded. The database checks every boat again with the same rules as one added by hand, and saves all of them or none | `import.test.ts`, `importBoats.test.ts` |
-| Filling the free database | Limits per link, plan, photo, marina and database; demos expire after 14 days | `security.test.ts`, `photos.test.ts` |
+| Filling the free database | Limits per link, plan, photo, marina and database. Demos have their own space, expire after 14 days, and the oldest make room when it is full | `security.test.ts`, `photos.test.ts`, `demo-space.test.ts` |
 | Stolen data leaving the page | Content security policy allows connections only to this app and its own backend | `next.config.ts` |
 
 Redrawing photos also drops the location that phones store in them.
