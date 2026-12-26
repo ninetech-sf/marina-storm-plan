@@ -19,6 +19,7 @@ Cuando veas **Tu bote está listo**, la marina también lo ve.
 - **Sin señal puedes seguir**, si ya abriste la página una vez con señal. Tus respuestas quedan en el teléfono y se envían cuando vuelve.
 - **Si sacas el bote**, la marina confirma tu salida cuando ya se haya ido.
 - **Si la marina tomó fotos**, aparecen al final de la página. Toca una para guardarla para tu seguro.
-- **No compartas el link.** Quien lo tenga puede responder por tu bote.
+- **No compartas el link.** Quien lo tenga puede responder por tu bote. Si llega a quien no debe, pide uno nuevo a tu marina.
+- **Guarda tus fotos.** El link deja de funcionar 30 días después de que la marina cierre la tormenta.
 
 Tu seguridad es lo primero. Sigue siempre los avisos oficiales y las órdenes de evacuación.

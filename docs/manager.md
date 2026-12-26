@@ -59,7 +59,9 @@ Holdfast does not send messages by itself. Select a boat on the map, and then:
 - **Copy link** lets you send it any other way.
 - **Show QR code** lets an owner in front of you open it with the camera.
 
-Each link opens one boat's plan only.
+Each link opens one boat's plan only, and stops working 30 days after you close the storm. If one reaches the wrong person, select **Replace link** and send the new one: the old link stops at once and the answer stays.
+
+If an owner answers by phone, select **Open owner page** and record it for them. The boat then says who on your team recorded it, and the owner sees that the marina did.
 
 ### 6. Follow the answers
 

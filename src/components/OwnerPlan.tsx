@@ -21,13 +21,28 @@ export function OwnerPlan({ lang, token, initial }: { lang: Lang; token: string;
   const save = (answer: Answer) => void add((waiting) => [mergeAnswer(waiting.at(-1), answer)]);
 
   const waiting = status === "waiting";
-  const error = refused ? errorText(lang, refused.code) : waiting && !stored ? dicts[lang].errors.offline : "";
+  const error = refused ? (refused.code === "NOT_FOUND" ? t.invalidTitle : errorText(lang, refused.code)) : waiting && !stored ? dicts[lang].errors.offline : "";
   const locked = plan.storm_status === "closed" || !!plan.departed_at;
   const left = plan.tasks ? plan.tasks.length - plan.done.length : 0;
 
   const when = new Intl.DateTimeFormat(lang, {
     weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: plan.timezone,
   }).format(new Date(plan.arrives_at));
+
+  const signForm = (
+    <form className="mt-2" onSubmit={(e) => {
+      e.preventDefault();
+      save({ response: plan.response!, done: plan.done, signedName: name });
+    }}>
+      <p className="text-muted">{t.signText}</p>
+      <label className="mt-4 block font-semibold" htmlFor="signature">{t.name}</label>
+      <div className="mt-1 flex gap-2">
+        <input id="signature" required maxLength={120} pattern=".*\S.*" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)}
+          className="field min-w-0 flex-1 text-lg" />
+        <button className="btn btn-main">{t.sign}</button>
+      </div>
+    </form>
+  );
 
   return (
     <>
@@ -84,20 +99,17 @@ export function OwnerPlan({ lang, token, initial }: { lang: Lang; token: string;
             </ul>
             <h2 className="mt-9 text-2xl font-bold">{t.signTitle}</h2>
             {plan.signed_name ? (
-              <p className="mt-3 rounded-xl bg-primary-50 p-4 text-lg font-semibold text-primary-hover">✓ {t.signed(plan.signed_name)}</p>
+              <>
+                <p className="mt-3 rounded-xl bg-primary-50 p-4 text-lg font-semibold text-primary-hover">✓ {t.signed(plan.signed_name)}</p>
+                {plan.recorded_by_marina && (
+                  <>
+                    <p className="mt-3">{t.byMarina}</p>
+                    {!locked && <details className="mt-1"><summary className="cursor-pointer py-3 font-semibold">{t.signMyself}</summary>{signForm}</details>}
+                  </>
+                )}
+              </>
             ) : !locked && (
-              <form className="mt-2" onSubmit={(e) => {
-                e.preventDefault();
-                save({ response: plan.response!, done: plan.done, signedName: name });
-              }}>
-                <p className="text-muted">{t.signText}</p>
-                <label className="mt-4 block font-semibold" htmlFor="signature">{t.name}</label>
-                <div className="mt-1 flex gap-2">
-                  <input id="signature" required maxLength={120} pattern=".*\S.*" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)}
-                    className="field min-w-0 flex-1 text-lg" />
-                  <button className="btn btn-main">{t.sign}</button>
-                </div>
-              </form>
+              signForm
             )}
           </>
         )}

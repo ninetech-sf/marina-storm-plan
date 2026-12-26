@@ -19,6 +19,7 @@ When you see **Your boat is ready**, the marina sees it too.
 - **Without signal you can keep going**, if you opened the page once with signal. Your answers stay on the phone and are sent when the signal returns.
 - **If you take the boat out**, the marina confirms your departure once it has left.
 - **If the marina took photos**, they appear at the end of the page. Select one to save it for your insurance.
-- **Do not share the link.** Whoever has it can answer for your boat.
+- **Do not share the link.** Whoever has it can answer for your boat. If it reaches the wrong person, ask your marina for a new one.
+- **Save your photos.** The link stops working 30 days after the marina closes the storm.
 
 Your safety comes first. Always follow official warnings and evacuation orders.

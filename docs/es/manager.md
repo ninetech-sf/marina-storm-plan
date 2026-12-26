@@ -57,7 +57,9 @@ Holdfast no envía mensajes por su cuenta. Elige un bote en el mapa y luego:
 - **Copiar link** te deja enviarlo por otro medio.
 - **Ver código QR** sirve si tienes al dueño enfrente: lo abre con la cámara.
 
-Cada link abre el plan de un solo bote.
+Cada link abre el plan de un solo bote y deja de funcionar 30 días después de cerrar la tormenta. Si uno llega a quien no debe, elige **Cambiar link** y envía el nuevo: el anterior deja de funcionar al instante y la respuesta se conserva.
+
+Si un dueño responde por teléfono, elige **Abrir página del dueño** y regístralo por él. El bote dirá quién de tu equipo lo registró, y el dueño verá que lo hizo la marina.
 
 ### 6. Sigue las respuestas
 

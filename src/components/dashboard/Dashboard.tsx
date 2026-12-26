@@ -138,7 +138,8 @@ export function Dashboard({ lang }: { lang: Lang }) {
                   <BoatCard key={`${boat.id}${qr}`} lang={lang} boat={boat} busy={busy} qr={qr} onWatch={refresh} onClose={() => { setSelected(null); setQr(false); }}
                     share={own && storm ? { marina: marina.name, storm: storm.name } : undefined}
                     onRemove={own ? () => { if (confirm(dicts[lang].fleet.removeConfirm(boat.name))) void run(() => call("remove_boat", { p_boat: boat.id })); } : undefined}
-                    onDepart={(plan) => run(() => call("mark_departed", { p_plan: plan }))} />
+                    onDepart={(plan) => run(() => call("mark_departed", { p_plan: plan }))}
+                    onRenew={(plan) => run(() => call("renew_owner_link", { p_plan: plan }))} />
                 </div>
               )}
             </div>

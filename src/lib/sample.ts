@@ -14,7 +14,7 @@ const boats: BoatRow[] = berths.map(([slip_id, length_ft]) => ({
   id: slip_id, name: slip_id, slip_id, length_ft, beam_ft: length_ft / 3, draft_ft: 5, owner_name: "", owner_phone: null, owner_lang: "en",
 }));
 const plans = berths.map(([boat_id, , status]) => ({
-  id: boat_id, boat_id, token: "", response: null, done: [], signed_name: null, departed_at: null, status,
+  id: boat_id, boat_id, token: "", response: null, done: [], signed_name: null, recorded_by: null, departed_at: null, status,
 }));
 const move = (from: string, to: string): MoveRow => ({ id: from, boat_id: from, from_slip_id: from, to_slip_id: to, status: "approved" });
 

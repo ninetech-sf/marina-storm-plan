@@ -9,7 +9,7 @@ const boat = (id: string, slip_id: string | null, length_ft = 36): BoatRow => ({
   id, name: id, slip_id, length_ft, beam_ft: 12, draft_ft: 5, owner_name: "Ana", owner_phone: null, owner_lang: "es",
 });
 const plan = (boat_id: string, over: Partial<PlanRow> = {}): PlanRow => ({
-  id: `p-${boat_id}`, boat_id, token: "t", response: null, done: [], signed_name: null, departed_at: null, status: "no_response", ...over,
+  id: `p-${boat_id}`, boat_id, token: "t", response: null, done: [], signed_name: null, recorded_by: null, departed_at: null, status: "no_response", ...over,
 });
 const slips = [slip("in1", 1), slip("in2", 1), slip("mid", 2), slip("out1", 3), slip("out2", 3)];
 
