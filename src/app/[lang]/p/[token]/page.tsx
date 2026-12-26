@@ -6,8 +6,6 @@ import { OwnerPlan } from "@/components/OwnerPlan";
 import { dicts, isLang } from "@/i18n";
 import type { OwnerPlanData } from "@/lib/ownerPlan";
 
-export const dynamic = "force-dynamic";
-
 export async function generateMetadata({ params }: PageProps<"/[lang]/p/[token]">): Promise<Metadata> {
   const { lang } = await params;
   return { title: isLang(lang) ? dicts[lang].owner.title : undefined, robots: { index: false, follow: false } };

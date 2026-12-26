@@ -6,7 +6,6 @@ import { Header } from "@/components/Header";
 import { dicts, isLang } from "@/i18n";
 import type { CrewPlan } from "@/lib/crew";
 
-export const dynamic = "force-dynamic";
 export const viewport: Viewport = { themeColor: "#0f3d47" };
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/crew/[token]">): Promise<Metadata> {

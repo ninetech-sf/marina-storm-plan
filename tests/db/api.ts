@@ -45,8 +45,8 @@ export const authGet = (path: string, ...as: Response[]) =>
   fetch(`${local.endpoint}/auth/${path}`, { headers: { ...headers, ...cookies(as) } });
 
 /** An account nobody confirmed, like the ones the demo creates. */
-export async function signUp(name: string): Promise<Api> {
-  const email = newEmail(name);
+export async function signUp(label: string, name = label): Promise<Api> {
+  const email = newEmail(label);
   return session(email, await auth("sign-up/email", { email, password: crypto.randomUUID(), name }));
 }
 

@@ -20,14 +20,16 @@ To report a problem, use **Security → Report a vulnerability** on this reposit
 | Names that hide or disguise text | Control and direction characters are refused | `security.test.ts` |
 | An imported file brings bad or repeated data | The file is read in the browser and never uploaded. The database checks every boat again with the same rules as one added by hand, and saves all of them or none | `import.test.ts`, `importBoats.test.ts` |
 | Filling the free database | Limits per link, plan, photo, marina and database. Demos have their own space, expire after 14 days, and the oldest make room when it is full | `security.test.ts`, `photos.test.ts`, `demo-space.test.ts` |
-| Stolen data leaving the page | Content security policy allows connections only to this app and its own backend | `next.config.ts` |
+| One reader slows the database for everyone | A read touches at most two related tables | `limits.test.ts` |
+| A script injected into a page | Only scripts with that visit's one-time code run | `proxy.test.ts` |
+| Stolen data leaving the page | Content security policy allows connections only to this app and its own backend | `proxy.ts` |
 
 Redrawing photos also drops the location that phones store in them.
 
 ## Known limits
 
 - Someone could use up the 100 sign-in emails of the day. People with a passkey can still get in; new people have to wait for the next day.
-- The content security policy allows inline scripts, because the pages are static and Next.js needs them to start. React escapes everything people type.
+- Signing up with a password tells whether an email already has an account. The app itself signs people in by emailed code, which does not; the one-click demo needs the password sign-up.
 - Whoever holds an owner link can answer for that boat, as with a paper form. That includes staff who open it signed out. The marina sees every answer and can call the owner.
 - Owner and crew pages keep a copy of their own plan on the phone that opened them, so whoever unlocks that phone can read it.
 - The data API describes its functions to anyone who asks. It reveals names, not data.
