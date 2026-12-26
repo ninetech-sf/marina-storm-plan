@@ -6,6 +6,8 @@ Built by Ninetech for the AWS **Amplify Your Ideas** competition, Social Good ca
 
 **Try it:** https://marina-storm-plan.amplify.app (no sign-up; the first visit after a quiet period can take a few seconds)
 
+**Demo video (2:09):** https://youtu.be/4ytDZPtHdk8
+
 **Short film (49 seconds):** https://youtu.be/G4G6heG9UGc. The scenes with people are AI-generated; the app screens are real.
 
 ## Two-minute tour
