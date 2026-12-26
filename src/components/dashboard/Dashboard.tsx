@@ -8,6 +8,7 @@ import { backend, call, enterDemo, errorCode } from "@/lib/backend";
 import { plannerInput, timeLeft, type MoveRow } from "@/lib/board";
 import { planRelocation } from "@/lib/relocation";
 import { useBoard, type Board } from "@/lib/useBoard";
+import { BuiltWith } from "../BuiltWith";
 import { Header } from "../Header";
 import { mapSize } from "@/lib/layout";
 import { MapLegend, MarinaMap } from "../MarinaMap";
@@ -172,6 +173,7 @@ export function Dashboard({ lang }: { lang: Lang }) {
           )}
         </div>
       </main>
+      <BuiltWith lang={lang} />
       <RunSheet lang={lang} board={board} />
     </div>
   );

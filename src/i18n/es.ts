@@ -17,7 +17,7 @@ export const es: Dict = {
       ["Los dueños responden desde su celular", "Un link privado, en su propio idioma. Eligen irse o quedarse, completan la lista y firman."],
       ["Aprueba slips más seguros", "Holdfast calcula los mejores movimientos para toda la marina a la vez. Nada cambia hasta que tu equipo aprueba."],
     ],
-    footer: "Creado por Ninetech para la competencia AWS Amplify Your Ideas. La marina, los botes y las personas de la demostración son ficticios.",
+    footer: "Creado por Carlos Luna para la competencia AWS Amplify Your Ideas. La marina, los botes y las personas de la demostración son ficticios.",
     safety: "Holdfast ayuda a organizar la preparación. Sigue siempre los avisos oficiales y las órdenes de evacuación.",
   },
   start: {
@@ -215,6 +215,7 @@ export const es: Dict = {
     empty: "Todos los botes que quedan están listos.",
     call: "Llamar",
   },
+  builtWith: "Hecho con AWS Amplify",
   boat: {
     slip: "Slip", size: "Eslora × manga × calado", owner: "Dueño", decision: "Decisión",
     stay: "Se queda", leave: "Se va", undecided: "Sin decidir",

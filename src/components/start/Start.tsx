@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { dicts, errorText, type Lang } from "@/i18n";
 import { backend, currentUser, errorCode, hasMarina } from "@/lib/backend";
+import { BuiltWith } from "../BuiltWith";
 import { Header } from "../Header";
 import { MarinaForm } from "./MarinaForm";
 import { SignIn } from "./SignIn";
@@ -40,6 +41,7 @@ export function Start({ lang }: { lang: Lang }) {
       {user ? <MarinaForm lang={lang} email={user.email} onCreated={() => router.replace(`/${lang}/marina`)} />
         : user === null ? <SignIn lang={lang} onDone={enter} failure={error} />
         : <p className="px-4 py-20 text-center text-lg" role="status">{error || t.board.loading}</p>}
+      <BuiltWith lang={lang} />
     </div>
   );
 }

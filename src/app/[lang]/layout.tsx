@@ -6,6 +6,8 @@ import "../globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
 
+// Each page carries its own script nonce, so none can be built ahead.
+export const dynamic = "force-dynamic";
 export const dynamicParams = false;
 export const generateStaticParams = () => LANGS.map((lang) => ({ lang }));
 

@@ -17,7 +17,7 @@ export const fr: Dict = {
       ["Les propriétaires répondent sur leur téléphone", "Un lien privé, dans leur langue. Ils choisissent de partir ou de rester, suivent la liste et signent."],
       ["Approuvez des places plus sûres", "Holdfast calcule les meilleurs déplacements pour toute la marina à la fois. Rien ne change sans l’accord de votre équipe."],
     ],
-    footer: "Créé par Ninetech pour le concours AWS Amplify Your Ideas. La marina, les bateaux et les personnes de la démonstration sont fictifs.",
+    footer: "Créé par Carlos Luna pour le concours AWS Amplify Your Ideas. La marina, les bateaux et les personnes de la démonstration sont fictifs.",
     safety: "Holdfast aide à organiser la préparation. Suivez toujours les avis officiels et les ordres d’évacuation.",
   },
   start: {
@@ -211,6 +211,7 @@ export const fr: Dict = {
     empty: "Tous les autres bateaux sont prêts.",
     call: "Appeler",
   },
+  builtWith: "Conçu avec AWS Amplify",
   boat: {
     slip: "Place", size: "Longueur × largeur × tirant d’eau", owner: "Propriétaire", decision: "Décision",
     stay: "Reste", leave: "Part", undecided: "Pas encore décidé",
