@@ -25,6 +25,14 @@ it("a new decision asks for a new signature and brings its own tasks", () => {
   expect(showAnswer(plan, { response: "leave", done: [] })).toMatchObject({ signed_name: null, tasks: ["fuel_ready"] });
 });
 
+it("keeps saying that the marina answered until the owner signs or decides again", () => {
+  const recorded = { ...plan, recorded_by_marina: true };
+  const after = (answer: Parameters<typeof showAnswer>[1]) => showAnswer(recorded, answer).recorded_by_marina;
+  expect(after({ response: "stay", done: [] })).toBe(true);
+  expect(after({ response: "stay", done: [], signedName: "Ana" })).toBe(false);
+  expect(after({ response: "leave", done: [] })).toBe(false);
+});
+
 it("shows a move marked here as done, and keeps the time the marina already has", () => {
   const crew = { moves: [{ id: "1", status: "approved", done_at: null }, { id: "2", status: "done", done_at: "T1" }] } as CrewPlan;
   expect(showDone(crew, [{ move: "1", at: "T2" }, { move: "2", at: "T3" }]).moves.map((m) => [m.status, m.done_at])).toEqual([["done", "T2"], ["done", "T1"]]);

@@ -12,7 +12,7 @@ export type BoatRow = {
 export type PlanStatus = "no_response" | "in_progress" | "ready";
 export type PlanRow = {
   id: string; boat_id: string; token: string; response: "stay" | "leave" | null; done: string[];
-  signed_name: string | null; departed_at: string | null; status: PlanStatus;
+  signed_name: string | null; recorded_by: string | null; departed_at: string | null; status: PlanStatus;
 };
 export type MoveRow = {
   id: string; boat_id: string; from_slip_id: string; to_slip_id: string;

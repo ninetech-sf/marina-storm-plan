@@ -9,6 +9,8 @@ To report a problem, use **Security → Report a vulnerability** on this reposit
 | One marina reads another's boats | Row level security on every table | `storm-plan.test.ts`, `own-marina.test.ts` |
 | A browser writes data directly | No write grants. Every change goes through a database function that checks membership and the rules again | `storm-plan.test.ts` |
 | Someone guesses an owner link | 64 random hex characters; the page shows one boat, never contact details | `storm-plan.test.ts` |
+| An owner link reaches the wrong person | The marina can replace it, which stops the old one at once. Every link ends 30 days after the storm closes | `owner-links.test.ts` |
+| The marina answers in an owner's name | An answer given by signed-in staff keeps that person's name, and the owner sees that the marina recorded it | `owner-links.test.ts` |
 | A crew link reaches the wrong person | 64 random hex characters. It shows approved moves and boat sizes, never people, and can only mark those moves as done, with the name typed on the phone, which only the marina sees. The marina can turn it off or replace it | `crew.test.ts` |
 | A phone sends an old or repeated change | Every rule is checked again when it arrives; repeating it changes nothing, and the time cannot be in the future or before the approval | `crew.test.ts`, `outbox.test.ts` |
 | Someone registers another person's email first | Signing in with the emailed code removes the earlier password and closes its sessions | `own-marina.test.ts` |
@@ -26,7 +28,7 @@ Redrawing photos also drops the location that phones store in them.
 
 - Someone could use up the 100 sign-in emails of the day. People with a passkey can still get in; new people have to wait for the next day.
 - The content security policy allows inline scripts, because the pages are static and Next.js needs them to start. React escapes everything people type.
-- Whoever holds an owner link can answer for that boat, as with a paper form. The marina sees every answer and can call the owner.
+- Whoever holds an owner link can answer for that boat, as with a paper form. That includes staff who open it signed out. The marina sees every answer and can call the owner.
 - Owner and crew pages keep a copy of their own plan on the phone that opened them, so whoever unlocks that phone can read it.
 - The data API describes its functions to anyone who asks. It reveals names, not data.
 - Holdfast has not had an outside security review.

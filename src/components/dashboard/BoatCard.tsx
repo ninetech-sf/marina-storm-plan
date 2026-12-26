@@ -7,11 +7,11 @@ import { StaffPhotos } from "../Photos";
 import { QrButton } from "../Qr";
 import { StateTag } from "../StateTag";
 
-export function BoatCard({ lang, boat, busy, qr, share, onWatch, onDepart, onRemove, onClose }: {
+export function BoatCard({ lang, boat, busy, qr, share, onWatch, onDepart, onRenew, onRemove, onClose }: {
   lang: Lang; boat: BoardBoat; busy: boolean; qr: boolean;
   /** Names for the message to the owner. */
   share?: { marina: string; storm: string };
-  onWatch: () => void; onDepart: (planId: string) => void; onRemove?: () => void; onClose: () => void;
+  onWatch: () => void; onDepart: (planId: string) => void; onRenew: (planId: string) => void; onRemove?: () => void; onClose: () => void;
 }) {
   const t = dicts[lang].boat;
   const plan = boat.plan;
@@ -37,6 +37,7 @@ export function BoatCard({ lang, boat, busy, qr, share, onWatch, onDepart, onRem
         ))}
       </dl>
       {plan?.signed_name && <p className="mt-3 text-sm">{t.signed(plan.signed_name)}</p>}
+      {plan?.recorded_by && <p className="mt-1 text-sm font-semibold">{t.recordedBy(plan.recorded_by)}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         {path && (
           <>
@@ -49,6 +50,7 @@ export function BoatCard({ lang, boat, busy, qr, share, onWatch, onDepart, onRem
             <a className="btn" href={path} target="_blank" rel="noreferrer">{t.openPage}</a>
             <CopyButton lang={lang} path={path} />
             <QrButton lang={lang} path={path} open={qr} onWatch={onWatch} />
+            <button className="btn" disabled={busy} onClick={() => { if (confirm(t.newLinkConfirm)) onRenew(plan.id); }}>{t.newLink}</button>
           </>
         )}
         {plan?.response === "leave" && !plan.departed_at && (
