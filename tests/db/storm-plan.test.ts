@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { anon, removeUser, signUp, sql, type Api, type Row } from "./api";
+import { anon, removeUser, visitor, sql, type Api, type Row } from "./api";
 
-const TABLES = ["marinas", "marina_members", "slips", "boats", "storms", "boat_plans", "boat_moves"];
+const TABLES = ["marinas", "slips", "boats", "storms", "boat_plans", "boat_moves"];
 const num = (v: unknown) => Number(v);
 
 let staff: Api;
@@ -28,7 +28,7 @@ const reload = async () => {
 };
 
 beforeAll(async () => {
-  [staff, other] = await Promise.all([signUp("staff"), signUp("other")]);
+  [staff, other] = [visitor(), visitor()];
   const [mine, theirs] = await Promise.all([staff.rpc<string>("start_demo"), other.rpc<string>("start_demo")]);
   expect([mine.error, theirs.error]).toEqual([undefined, undefined]);
   marina = mine.body;
@@ -49,14 +49,14 @@ describe("who sees what", () => {
     if (table !== "boat_moves") expect(mine.body.length).toBeGreaterThan(0);
     expect(mine.body.every((r) => r[key] === marina)).toBe(true);
     expect((await other.get(`${table}?${key}=eq.${marina}`)).body).toEqual([]);
-    expect((await anon.get(`${table}?select=*`)).status).toBe(401);
+    expect((await anon.get(`${table}?select=*`)).body).toEqual([]);
   });
 
   it.each(TABLES)("%s: nobody writes directly, only through the functions", async (table) => {
     const key = table === "marinas" ? "id" : "marina_id";
-    expect((await staff.patch(`${table}?${key}=eq.${marina}`, { [key]: marina })).status).toBe(403);
-    expect((await staff.del(`${table}?${key}=eq.${marina}`)).status).toBe(403);
-    expect((await staff.post(table, { [key]: marina })).status).toBe(403);
+    expect((await staff.patch(`${table}?${key}=eq.${marina}`, { [key]: marina })).status).toBe(401);
+    expect((await staff.del(`${table}?${key}=eq.${marina}`)).status).toBe(401);
+    expect((await staff.post(table, { [key]: marina })).status).toBe(401);
   });
 
   it("another marina's staff cannot act on this one", async () => {
@@ -71,8 +71,8 @@ describe("who sees what", () => {
   });
 
   it("signed-out visitors cannot call staff functions", async () => {
-    expect((await anon.rpc("start_demo")).status).toBe(401);
-    expect((await anon.rpc("close_storm", { p_storm: storm })).status).toBe(401);
+    expect((await anon.rpc("start_demo")).error).toBe("NOT_FOUND");
+    expect((await anon.rpc("close_storm", { p_storm: storm })).error).toBe("NOT_FOUND");
   });
 });
 

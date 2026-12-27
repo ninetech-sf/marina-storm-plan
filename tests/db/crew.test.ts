@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { anon, removeUser, signUp, sql, type Api, type Row } from "./api";
+import { anon, removeUser, visitor, sql, type Api, type Row } from "./api";
 
 type Move = { id: string; boat: string; from: string; to: string; status: string; done_at: string | null };
 type Crew = { marina_name: string; storm_name: string | null; moves: Move[] };
@@ -18,7 +18,7 @@ const finish = (move: unknown, at = new Date().toISOString(), t = token, by: str
 const moveRow = async (id: unknown) => (await staff.get(`boat_moves?id=eq.${id}`)).body[0];
 
 beforeAll(async () => {
-  [staff, other] = await Promise.all([signUp("staff"), signUp("other")]);
+  [staff, other] = [visitor(), visitor()];
   marina = (await staff.rpc<string>("start_demo")).body;
   storm = (await staff.rpc<string>("activate_storm", {
     p_marina: marina, p_name: "Crew Storm", p_arrives_at: new Date(Date.now() + 48 * 3600e3).toISOString(),
@@ -46,7 +46,7 @@ describe("the crew link", () => {
   it("only the marina's own staff can create it", async () => {
     expect(token).toMatch(/^[0-9a-f]{64}$/);
     expect((await link(true, other)).error).toBe("NOT_FOUND");
-    expect((await link(true, anon)).status).toBe(401);
+    expect((await link(true, anon)).error).toBe("NOT_FOUND");
   });
 
   it("shows approved moves only, and no contact details", async () => {

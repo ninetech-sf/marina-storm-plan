@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { removeUser, signUp, type Api, type Row } from "./api";
+import { newEmail, removeUser, signInByCode, type Api, type Row } from "./api";
 
 let staff: Api;
 let marina: string;
 let storm: string;
 beforeAll(async () => {
-  staff = await signUp("limits", "n".repeat(5000));
+  staff = await signInByCode(newEmail("limits"), "n".repeat(5000));
   marina = (await staff.rpc<string>("start_demo")).body;
   storm = (await staff.rpc<string>("activate_storm", { p_marina: marina, p_name: "Limits", p_arrives_at: new Date(Date.now() + 9e7).toISOString() })).body;
 });

@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 const { local } = JSON.parse(readFileSync("amplify.local.json", "utf8"));
@@ -9,7 +10,7 @@ export type Row = Record<string, unknown>;
 export type Reply<T = Row[]> = { status: number; body: T; error?: string };
 
 export class Api {
-  constructor(private jwt?: string, readonly email?: string) {}
+  constructor(private jwt?: string, readonly email?: string, readonly demoKey?: string) {}
 
   private async call<T>(method: string, path: string, body?: unknown): Promise<Reply<T>> {
     const res = await fetch(`${local.endpoint}/rest/${path}`, {
@@ -19,6 +20,7 @@ export class Api {
         "content-type": "application/json",
         prefer: "return=representation",
         ...(this.jwt && { authorization: `Bearer ${this.jwt}` }),
+        ...(this.demoKey && { "x-demo-key": this.demoKey }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -44,15 +46,15 @@ export const auth = (path: string, body: Row, as: Response[] = []) =>
 export const authGet = (path: string, ...as: Response[]) =>
   fetch(`${local.endpoint}/auth/${path}`, { headers: { ...headers, ...cookies(as) } });
 
-/** An account nobody confirmed, like the ones the demo creates. */
-export async function signUp(label: string, name = label): Promise<Api> {
-  const email = newEmail(label);
-  return session(email, await auth("sign-up/email", { email, password: crypto.randomUUID(), name }));
-}
+/** Someone trying the demo: no account, only a key their browser made up. */
+export const visitor = () => new Api(undefined, undefined, randomBytes(32).toString("hex"));
+export const demoOwner = (who: Api) => createHash("sha256").update(who.demoKey!).digest("hex");
 
 /** Signs in with the code the backend emails; the local mail catcher keeps it. */
-export async function signInByCode(email: string): Promise<Api> {
-  return session(email, await auth("sign-in/email-otp", { email, otp: await requestCode(email) }));
+export async function signInByCode(email: string, name?: string): Promise<Api> {
+  const signedIn = await auth("sign-in/email-otp", { email, otp: await requestCode(email) });
+  if (name) await auth("update-user", { name }, [signedIn]);
+  return session(email, signedIn);
 }
 
 export async function requestCode(email: string): Promise<string> {
@@ -71,7 +73,6 @@ export async function requestCode(email: string): Promise<string> {
 }
 
 const askToken = (res: Response) => authGet("token", res);
-export const stillSignedIn = async (res: Response) => (await askToken(res)).ok;
 
 async function session(email: string, res: Response): Promise<Api> {
   if (!res.ok) throw new Error(`sign-in ${res.status}: ${await res.text()}`);
@@ -80,8 +81,9 @@ async function session(email: string, res: Response): Promise<Api> {
   return new Api((await token.json()).token, email);
 }
 
-/** Deletes only the user this test created; its demo marina goes with it. */
-export function removeUser(user: { readonly email?: string }) {
+/** Deletes only what this test created: the visitor's demo, or the account. */
+export function removeUser(user: { readonly email?: string; readonly demoKey?: string }) {
+  if (user.demoKey) return sql(`delete from public.marinas where demo_owner = '${demoOwner(user as Api)}'`);
   execFileSync("aws", ["amplifygen3", "local", "backend", "user", "delete", "--email", user.email!, "--yes"], {
     stdio: "ignore",
   });

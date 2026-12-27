@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { dicts, errorText, type Lang } from "@/i18n";
-import { backend, call, errorCode } from "@/lib/backend";
+import { backend, call, errorCode, inDemo } from "@/lib/backend";
 import { stormTotals, type PastStorm } from "@/lib/history";
 import { BuiltWith } from "./BuiltWith";
 import { Header } from "./Header";
@@ -13,7 +13,7 @@ type Loaded = { name: string; timezone: string; storms: PastStorm[] };
 async function load(): Promise<Loaded | null> {
   const db = backend();
   const { data: auth } = await db.auth.getSession();
-  if (!auth.session) return null;
+  if (!auth.session && !inDemo()) return null;
   const { data, error } = await db.from("marinas").select("id,name,timezone").order("owner_id", { nullsFirst: false }).limit(1);
   if (error) throw new Error("offline");
   const [marina] = data as { id: string; name: string; timezone: string }[];
@@ -110,7 +110,7 @@ function Storm({ lang, storm, timezone, open }: { lang: Lang; storm: PastStorm; 
                 {storm.moves.map((m) => (
                   <tr key={m.id} className="border-t border-line">
                     <td className="py-2 pr-4 font-semibold">{m.boat}</td><td className="pr-4">{m.from}</td><td className="pr-4">{m.to}</td>
-                    <td className="pr-4">{t.history.moveStates[m.status]}</td><td className="pr-4">{m.decided_by ?? "-"}</td>
+                    <td className="pr-4">{t.history.moveStates[m.status]}</td><td className="pr-4">{(m.decided_at && m.decided_by) ?? "-"}</td>
                     <td className="pr-4 whitespace-nowrap">{date(m.decided_at)}</td><td className="pr-4 whitespace-nowrap">{date(m.done_at)}</td><td>{m.done_by ?? "-"}</td>
                   </tr>
                 ))}

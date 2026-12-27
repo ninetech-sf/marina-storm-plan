@@ -1,15 +1,15 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { rehearse, removeUser, signUp, type Api } from "./api";
+import { demoOwner, rehearse, removeUser, visitor, type Api } from "./api";
 
 let host: Api;
-let visitor: Api;
+let guest: Api;
 let marina: string;
 
 beforeAll(async () => {
-  [host, visitor] = await Promise.all([signUp("full-host"), signUp("full-visitor")]);
+  [host, guest] = [visitor(), visitor()];
   marina = (await host.rpc<string>("start_demo")).body;
 });
-afterAll(() => [host, visitor].forEach((u) => u && removeUser(u)));
+afterAll(() => [host, guest].forEach((u) => u && removeUser(u)));
 
 const limits = (demos: string, photoBytes: string) => `
   execute format('create or replace function private.demo_limits(out demos integer, out photo_bytes bigint)
@@ -23,15 +23,15 @@ const openWhenFull = (hostAge: string, who: () => Api) => rehearse("n integer;",
   select count(*) into n from public.marinas where demo_owner is not null;
   ${limits("n", "1000")}
   begin
-    insert into public.marinas (name, timezone, demo_owner) select 'New', 'UTC', id from auth."user" where email = '${who().email}'
+    insert into public.marinas (name, timezone, demo_owner) values ('New', 'UTC', '${demoOwner(who())}')
       on conflict (demo_owner) do nothing;
     result := 'opened';
   exception when raise_exception then result := sqlerrm;
   end;
   result := result || case when exists (select 1 from public.marinas where id = '${marina}') then ', host kept' else ', host gone' end;`);
 
-it("makes room by letting go of a demo opened hours ago", () => expect(openWhenFull("2 hours", () => visitor)).toBe("opened, host gone"));
-it("never takes a demo someone may still be using", () => expect(openWhenFull("30 minutes", () => visitor)).toBe("DEMO_FULL, host kept"));
+it("makes room by letting go of a demo opened hours ago", () => expect(openWhenFull("2 hours", () => guest)).toBe("opened, host gone"));
+it("never takes a demo someone may still be using", () => expect(openWhenFull("30 minutes", () => guest)).toBe("DEMO_FULL, host kept"));
 it("lets people back into their own demo when it is full", () => expect(openWhenFull("30 minutes", () => host)).toBe("opened, host kept"));
 
 it("gives up the oldest demo photos when their space is full, and never a real marina's", () => {

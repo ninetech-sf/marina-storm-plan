@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { backend, call, errorCode } from "./backend";
+import { backend, call, errorCode, inDemo } from "./backend";
 import type { MarinaPlan } from "./marinaPlan";
 import { boardBoats, type BoardBoat, type BoatRow, type MoveRow, type PlanRow, type SlipRow } from "./board";
 
@@ -36,7 +36,7 @@ function planOf(marina: string) {
 async function load(): Promise<Board | null> {
   const db = backend();
   const { data } = await db.auth.getSession();
-  if (!data.session) return null;
+  if (!data.session && !inDemo()) return null;
   const [[marina], slips, boats, [storm]] = await Promise.all([
     rows<Board["marina"]>(db.from("marinas").select("id,name,timezone,owner_id,crew_token").order("owner_id", { nullsFirst: false })),
     rows<SlipRow>(db.from("slips").select("*")).then((s) => s.sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }))),

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { anon, removeUser, signUp, type Api, type Row } from "./api";
+import { anon, removeUser, visitor, type Api, type Row } from "./api";
 
 const jpeg = (bytes: number) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(bytes - 4, 7)]).toString("base64");
 type Photo = { id: string; stage: string; image: string };
@@ -12,7 +12,7 @@ const add = (over: Row = {}, who = staff) => who.rpc<string>("add_boat_photo", {
 const list = (who = staff) => who.rpc<Photo[]>("get_boat_photos", { p_plan: plan.id });
 
 beforeAll(async () => {
-  [staff, stranger] = await Promise.all([signUp("photos"), signUp("snoop")]);
+  [staff, stranger] = [visitor(), visitor()];
   const marina = (await staff.rpc<string>("start_demo")).body;
   storm = (await staff.rpc<string>("activate_storm", { p_marina: marina, p_name: "P", p_arrives_at: new Date(Date.now() + 9e7).toISOString() })).body;
   [plan] = (await staff.get(`boat_plans?storm_id=eq.${storm}&select=id,token&limit=1`)).body;
@@ -30,7 +30,7 @@ it("keeps before and after photos that the staff and that boat's owner can see",
 it("shows and changes nothing for outsiders", async () => {
   const [photo] = (await list()).body;
   expect((await list(stranger)).body).toEqual([]);
-  expect((await list(anon)).status).toBeGreaterThanOrEqual(400);
+  expect((await list(anon)).body).toEqual([]);
   expect((await anon.rpc("get_owner_photos", { p_token: "x" })).body).toEqual([]);
   expect((await add({}, stranger)).error).toBe("NOT_FOUND");
   expect((await stranger.rpc("remove_boat_photo", { p_photo: photo.id })).error).toBe("NOT_FOUND");

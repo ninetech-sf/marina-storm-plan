@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { anon, removeUser, signUp, sql, type Api, type Row } from "./api";
+import { anon, removeUser, visitor, sql, type Api, type Row } from "./api";
 
 type Past = {
   name: string; activated_at: string; closed_at: string | null; boats: number; answered: number; ready: number; departed: number;
@@ -11,7 +11,7 @@ let marina: string;
 const history = (who = staff) => who.rpc<Past[]>("storm_history", { p_marina: marina });
 
 beforeAll(async () => {
-  [staff, stranger] = await Promise.all([signUp("history"), signUp("nosy")]);
+  [staff, stranger] = [visitor(), visitor()];
   marina = (await staff.rpc<string>("start_demo")).body;
 });
 afterAll(() => [staff, stranger].forEach((u) => u && removeUser(u)));
@@ -52,7 +52,7 @@ it("says who approved each move, who did it and when", async () => {
   await staff.rpc("decide_move", { p_move: move.id, p_approve: true });
   await staff.rpc("complete_move", { p_move: move.id });
   const [{ moves }] = (await history()).body;
-  expect(moves).toMatchObject([{ boat: boat.name, from: (boat.slips as Row).code, to: "A3", status: "done", decided_by: "history", done_by: "history" }]);
+  expect(moves).toMatchObject([{ boat: boat.name, from: (boat.slips as Row).code, to: "A3", status: "done", decided_by: "Demo", done_by: "Demo" }]);
   expect(moves[0].decided_at && moves[0].done_at).toBeTruthy();
 });
 

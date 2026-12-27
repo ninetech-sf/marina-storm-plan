@@ -6,7 +6,7 @@
       "backend": {
         "auth": {
           "appName": "Holdfast",
-          "emailAndPassword": { "enabled": true },
+          "emailAndPassword": { "enabled": false },
           "plugins": {
             "emailOtp": { "enabled": true },
             "passkey": {
@@ -22,7 +22,7 @@
       "backend": {
         "auth": {
           "appName": "Holdfast",
-          "emailAndPassword": { "enabled": true },
+          "emailAndPassword": { "enabled": false },
           "plugins": {
             "emailOtp": { "enabled": true },
             "passkey": {
@@ -44,7 +44,7 @@
     "auth": {
       "appName": "Holdfast",
       "emailAndPassword": {
-        "enabled": true
+        "enabled": false
       },
       "plugins": {
         "emailOtp": { "enabled": true },

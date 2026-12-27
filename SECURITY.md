@@ -13,13 +13,14 @@ To report a problem, use **Security → Report a vulnerability** on this reposit
 | The marina answers in an owner's name | An answer given by signed-in staff keeps that person's name, and the owner sees that the marina recorded it | `owner-links.test.ts` |
 | A crew link reaches the wrong person | 64 random hex characters. It shows approved moves and boat sizes, never people, and can only mark those moves as done, with the name typed on the phone, which only the marina sees. The marina can turn it off or replace it | `crew.test.ts` |
 | A phone sends an old or repeated change | Every rule is checked again when it arrives; repeating it changes nothing, and the time cannot be in the future or before the approval | `crew.test.ts`, `outbox.test.ts` |
-| Someone registers another person's email first | Signing in with the emailed code removes the earlier password and closes its sessions | `own-marina.test.ts` |
+| Someone opens an account with an email that is not theirs | The code sent to that email is the only way to open one. There are no passwords | `own-marina.test.ts` |
+| Someone opens another visitor's demo | A demo opens with a 64-character key that stays in the visitor's browser. The database keeps only its hash, and ignores the key for anyone signed in | `demo-access.test.ts` |
 | Guessing a sign-in code | The code dies after three misses | `own-marina.test.ts` |
-| A passkey left on someone else's email, or on a lost device | Signing in with the emailed code removes the first; the owner removes the second. Nobody else can see or remove it | `passkeys.test.ts` |
+| A passkey on a lost device | The owner removes it. Nobody else can see or remove it | `passkeys.test.ts` |
 | Script inside a photo or plan | Only JPEG is stored, redrawn in the browser and checked by the database | `photos.test.ts`, `marina-plan.test.ts` |
 | Names that hide or disguise text | Control and direction characters are refused | `security.test.ts` |
 | An imported file brings bad or repeated data | The file is read in the browser and never uploaded. The database checks every boat again with the same rules as one added by hand, and saves all of them or none | `import.test.ts`, `importBoats.test.ts` |
-| Filling the free database | Limits per link, plan, photo, marina and database. Demos have their own space, expire after 14 days, and the oldest make room when it is full | `security.test.ts`, `photos.test.ts`, `demo-space.test.ts` |
+| Filling the free database | Limits per link, plan, photo, marina and database. Demos have their own space, expire after 14 days, and the oldest make room when it is full. One network can open 20 an hour; its address is kept only for that count | `security.test.ts`, `photos.test.ts`, `demo-space.test.ts`, `demo-access.test.ts` |
 | One reader slows the database for everyone | A read touches at most two related tables | `limits.test.ts` |
 | Someone takes over the web server | Its AWS role can only write logs and refresh its own cache, with no admin access to the backend | `infra/app-role.json` |
 | A script injected into a page | Only scripts with that visit's one-time code run | `proxy.test.ts` |
@@ -30,7 +31,7 @@ Redrawing photos also drops the location that phones store in them.
 ## Known limits
 
 - Someone could use up the 100 sign-in emails of the day. People with a passkey can still get in; new people have to wait for the next day.
-- Signing up with a password tells whether an email already has an account. The app itself signs people in by emailed code, which does not; the one-click demo needs the password sign-up.
+- Clearing the browser's data loses its demo: nothing else holds the key.
 - Whoever holds an owner link can answer for that boat, as with a paper form. That includes staff who open it signed out. The marina sees every answer and can call the owner.
 - Owner and crew pages keep a copy of their own plan on the phone that opened them, so whoever unlocks that phone can read it.
 - Earlier versions of the app stay reachable at their own addresses. They use the same backend, so the same rules apply.
