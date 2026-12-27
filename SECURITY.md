@@ -21,6 +21,7 @@ To report a problem, use **Security → Report a vulnerability** on this reposit
 | An imported file brings bad or repeated data | The file is read in the browser and never uploaded. The database checks every boat again with the same rules as one added by hand, and saves all of them or none | `import.test.ts`, `importBoats.test.ts` |
 | Filling the free database | Limits per link, plan, photo, marina and database. Demos have their own space, expire after 14 days, and the oldest make room when it is full | `security.test.ts`, `photos.test.ts`, `demo-space.test.ts` |
 | One reader slows the database for everyone | A read touches at most two related tables | `limits.test.ts` |
+| Someone takes over the web server | Its AWS role can only write logs and refresh its own cache, with no admin access to the backend | `infra/app-role.json` |
 | A script injected into a page | Only scripts with that visit's one-time code run | `proxy.test.ts` |
 | Stolen data leaving the page | Content security policy allows connections only to this app and its own backend | `proxy.ts` |
 
