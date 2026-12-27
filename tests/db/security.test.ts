@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { anon, removeUser, signUp, sql, type Api } from "./api";
+import { anon, removeUser, visitor, sql, type Api } from "./api";
 
 const HOUR = 3600e3;
 const inHours = (h: number) => new Date(Date.now() + h * HOUR).toISOString();
@@ -16,7 +16,7 @@ const submit = (args: Record<string, unknown>) =>
   });
 
 beforeAll(async () => {
-  user = await signUp("security");
+  user = visitor();
   marina = (await user.rpc<string>("start_demo")).body;
   storm = (await activate()).body;
   token = (await user.get(`boat_plans?storm_id=eq.${storm}&select=token&limit=1`)).body[0].token as string;
@@ -63,14 +63,14 @@ describe("storm limits", () => {
 });
 
 it("a new demo clears out demos older than two weeks and leaves recent ones", async () => {
-  const [old, visitor] = await Promise.all([signUp("old-demo"), signUp("new-demo")]);
+  const [old, guest] = [visitor(), visitor()];
   try {
     const stale = (await old.rpc<string>("start_demo")).body;
     sql(`update public.marinas set created_at = now() - interval '15 days' where id = '${stale}'`);
-    await visitor.rpc("start_demo");
+    await guest.rpc("start_demo");
     expect((await old.get("marinas")).body).toEqual([]);
     expect((await user.get("marinas")).body.length).toBe(1);
   } finally {
-    [old, visitor].forEach(removeUser);
+    [old, guest].forEach(removeUser);
   }
 });

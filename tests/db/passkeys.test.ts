@@ -59,13 +59,6 @@ describe("passkeys", () => {
     expect(await list(owner)).toHaveLength(1);
   });
 
-  it("drops the one left by whoever registered someone else's email first", async () => {
-    const email = newEmail("victim");
-    const squatter = await auth("sign-up/email", { email, password: "attacker-password-1", name: "Attacker" });
-    expect((await addPasskey(squatter)).status).toBe(200);
-    expect(await list(await byCode(email))).toEqual([]);
-  });
-
   it("removes a lost device", async () => {
     const [{ id }] = await list(owner);
     expect((await auth("passkey/delete-passkey", { id } satisfies Row, [owner])).ok).toBe(true);

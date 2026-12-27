@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { anon, auth, newEmail, removeUser, requestCode, signInByCode, signUp, stillSignedIn, type Api, type Row } from "./api";
+import { anon, auth, newEmail, removeUser, requestCode, signInByCode, visitor, type Api, type Row } from "./api";
 import { layoutDocks, type Dock } from "../../src/lib/layout";
 
 const dock = (over: Row = {}) => ({ slips: 6, length_ft: 45, beam_ft: 15, depth_ft: 8, exposure: 1, ...over });
@@ -32,32 +32,17 @@ describe("signing in with an emailed code", () => {
     expect((await auth("sign-in/email-otp", { email, otp })).ok).toBe(false);
   });
 
-  it("locks out whoever registered someone else's email with a password first", async () => {
-    const email = newEmail("victim");
-    const password = "attacker-password-1";
-    const registered = await auth("sign-up/email", { email, password, name: "Attacker" });
-    expect(registered.ok).toBe(true);
-    expect(await stillSignedIn(registered)).toBe(true);
-    const victim = await signInByCode(email);
-    try {
-      expect((await create(victim)).error).toBeUndefined();
-      expect((await auth("sign-in/email", { email, password })).ok).toBe(false);
-      expect(await stillSignedIn(registered)).toBe(false);
-    } finally {
-      removeUser(victim);
-    }
+  it("is the only way in: nobody opens an account with a password, which would skip the mailbox", async () => {
+    const email = newEmail("password");
+    expect((await auth("sign-up/email", { email, password: "a-long-password-1", name: "X" })).ok).toBe(false);
+    expect((await auth("sign-in/email", { email, password: "a-long-password-1" })).ok).toBe(false);
   });
 });
 
 describe("creating a marina", () => {
-  it("needs an account with a confirmed email", async () => {
-    const unconfirmed = await signUp("unconfirmed");
-    try {
-      expect((await create(unconfirmed)).error).toBe("EMAIL_NOT_CONFIRMED");
-      expect((await create(anon)).status).toBeGreaterThanOrEqual(400);
-    } finally {
-      removeUser(unconfirmed);
-    }
+  it("needs an account", async () => {
+    expect((await create(anon)).status).toBe(401);
+    expect((await create(visitor())).status).toBe(401);
   });
 
   it.each([
@@ -94,6 +79,8 @@ describe("creating a marina", () => {
     expect((await create(owner)).error).toBe("MARINA_EXISTS");
     expect((await stranger.get("marinas")).body).toEqual([]);
     expect((await stranger.get("slips")).body).toEqual([]);
+    expect((await stranger.get("marina_members")).body).toEqual([]);
+    expect((await owner.get("marina_members")).body.length).toBe(1);
   });
 });
 

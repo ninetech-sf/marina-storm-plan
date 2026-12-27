@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { newEmail, removeUser, signInByCode, signUp, type Api, type Row } from "./api";
+import { newEmail, removeUser, signInByCode, visitor, type Api, type Row } from "./api";
 
 const jpeg = (bytes = 2000) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(bytes - 4, 7)]).toString("base64");
 const spot = (over: Row = {}) => ({ x: 100, y: 120, w: 60, h: 25, r: 90, ...over });
@@ -12,7 +12,7 @@ let owner: Api;
 let stranger: Api;
 let marina: string;
 beforeAll(async () => {
-  [owner, stranger] = await Promise.all([signInByCode(newEmail("plan")), signUp("plan-snoop")]);
+  [owner, stranger] = await Promise.all([signInByCode(newEmail("plan")), visitor()]);
 });
 afterAll(() => [owner, stranger].forEach((u) => u && removeUser(u)));
 
@@ -34,7 +34,7 @@ it.each([
   expect((await owner.get("marinas?select=id")).body).toEqual([]);
 });
 
-it("needs a confirmed email", async () => expect((await create(stranger)).error).toBe("EMAIL_NOT_CONFIRMED"));
+it("needs an account", async () => expect((await create(stranger)).status).toBe(401));
 
 it("keeps every slip where it was drawn, on the plan that was uploaded", async () => {
   const res = await create(owner);
@@ -48,7 +48,7 @@ it("keeps every slip where it was drawn, on the plan that was uploaded", async (
 
 it("shows the plan to nobody else", async () => {
   expect((await stranger.rpc("get_marina_plan", { p_marina: marina })).error).toBe("NOT_FOUND");
-  expect((await stranger.get("marina_plans?select=*")).status).toBe(403);
+  expect((await stranger.get("marina_plans?select=*")).status).toBe(401);
   expect((await owner.get("marina_plans?select=*")).status).toBe(403);
 });
 

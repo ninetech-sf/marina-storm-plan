@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { anon, removeUser, signUp, sql, type Api, type Row } from "./api";
+import { anon, removeUser, visitor, sql, type Api, type Row } from "./api";
 
 let staff: Api;
 let stranger: Api;
@@ -15,7 +15,7 @@ const answer = (over: Row = {}, who = anon) =>
   who.rpc<Row>("submit_owner_plan", { p_token: plan.token, p_response: "stay", p_done: [], p_signed_name: null, ...over });
 
 beforeAll(async () => {
-  [staff, stranger] = await Promise.all([signUp("links"), signUp("links-stranger")]);
+  [staff, stranger] = [visitor(), visitor()];
   marina = (await staff.rpc<string>("start_demo")).body;
   storm = await activate("Links");
   plan = await planOf(storm);
@@ -30,19 +30,19 @@ describe("who recorded an answer", () => {
 
   it("names the staff member who signs for the owner, and the owner sees that the marina did it", async () => {
     await answer({ p_signed_name: "Ana Ruiz" }, staff);
-    expect(await recordedBy()).toBe("links");
+    expect(await recordedBy()).toBe("Demo");
     const seen = (await open()).body;
     expect(seen.recorded_by_marina).toBe(true);
-    expect(JSON.stringify(seen)).not.toContain('"links"');
+    expect(JSON.stringify(seen)).not.toContain('"Demo"');
   });
 
   it("stays while the staff member's signature stands, and goes when the owner signs or decides again", async () => {
     await answer({ p_done: ["fenders"] });
-    expect(await recordedBy()).toBe("links");
+    expect(await recordedBy()).toBe("Demo");
     await answer({ p_signed_name: "Ana Ruiz" });
     expect(await recordedBy()).toBeNull();
     await answer({ p_done: ["fenders"] }, staff); // Changing what the owner signed counts too.
-    expect(await recordedBy()).toBe("links");
+    expect(await recordedBy()).toBe("Demo");
     await answer({ p_response: "leave" });
     expect(await recordedBy()).toBeNull();
   });
@@ -62,7 +62,7 @@ describe("who recorded an answer", () => {
 describe("replacing a link", () => {
   it("is only for the marina's staff", async () => {
     expect((await stranger.rpc("renew_owner_link", { p_plan: plan.id })).error).toBe("NOT_FOUND");
-    expect((await anon.rpc("renew_owner_link", { p_plan: plan.id })).status).toBe(401);
+    expect((await anon.rpc("renew_owner_link", { p_plan: plan.id })).error).toBe("NOT_FOUND");
     expect((await open()).status).toBe(200);
   });
 
