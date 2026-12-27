@@ -30,6 +30,7 @@ export const pt: Dict = {
     email: "E-mail",
     sendCode: "Enviar um código",
     codeSent: (email: string) => `Enviamos um código de 6 dígitos para ${email}. Pode levar um minuto.`,
+    codeMissing: "Não chegou? Veja a caixa de spam. Há um limite de códigos por dia: se não chegar, tente de novo amanhã. Com uma chave de acesso você não precisa de código.",
     code: "Código",
     signIn: "Entrar",
     otherEmail: "Usar outro e-mail",

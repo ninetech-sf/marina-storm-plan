@@ -31,6 +31,7 @@ export const en = {
     email: "Email",
     sendCode: "Email me a code",
     codeSent: (email: string) => `We sent a 6-digit code to ${email}. It can take a minute.`,
+    codeMissing: "No code? Check your spam folder. We can send a limited number of codes a day, so if it never arrives, try again tomorrow. A passkey needs no code.",
     code: "Code",
     signIn: "Sign in",
     otherEmail: "Use another email",
