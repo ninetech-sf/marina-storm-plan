@@ -78,6 +78,7 @@ export function SignIn({ lang, onDone, failure }: { lang: Lang; onDone: () => Pr
             <label className="mt-4 block font-semibold" htmlFor="code">{t.code}</label>
             <input id="code" key="code" autoFocus required inputMode="numeric" autoComplete="one-time-code" pattern="\s*[0-9]{6}\s*" maxLength={10}
               value={code} onChange={(e) => setCode(e.target.value)} className="field mt-1 w-full text-xl font-bold tracking-[0.3em]" />
+            <p className="mt-3 text-sm text-muted">{t.codeMissing}</p>
           </>
         ) : (
           <>

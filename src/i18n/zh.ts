@@ -29,6 +29,7 @@ export const zh: Dict = {
     email: "电子邮箱",
     sendCode: "发送验证码",
     codeSent: (email: string) => `我们已向 ${email} 发送 6 位验证码，可能需要一分钟。`,
+    codeMissing: "没有收到？请查看垃圾邮件。每天可发送的验证码数量有限，如果一直没有收到，请明天再试。使用通行密钥则无需验证码。",
     code: "验证码",
     signIn: "登录",
     otherEmail: "使用其他邮箱",
