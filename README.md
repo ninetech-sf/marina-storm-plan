@@ -92,7 +92,6 @@ To deploy to a preview environment: `aws amplifygen3 deploy -e preview`.
 
 ## Limits
 
-- The Portuguese, French and Chinese texts have not been reviewed by native speakers yet.
 - A marina's docks cannot be edited after it is created; delete it and draw it again.
 - Sign-in codes are limited by the free plan to 100 emails a day. People with a passkey do not need one.
 - The board refreshes every 15 seconds while it is open; it is not instant.
