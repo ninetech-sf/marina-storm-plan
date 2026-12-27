@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "WriteLogs",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": [
+        "arn:aws:logs:REGION:ACCOUNT:log-group:/aws/amplifygen3/APP/build:*",
+        "arn:aws:logs:REGION:ACCOUNT:log-group:/aws/amplifygen3/APP/ENVIRONMENT/runtime-logs.local:*"
+      ]
+    },
+    {
+      "Sid": "RefreshCache",
+      "Effect": "Allow",
+      "Action": ["amplifygen3:StartCacheRevalidation", "amplifygen3:ResetCache"],
+      "Resource": "arn:aws:amplifygen3:REGION:ACCOUNT:app/APP/environment/ENVIRONMENT/deployment/*"
+    }
+  ]
+}

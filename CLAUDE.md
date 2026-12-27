@@ -15,6 +15,7 @@ Hurricane plans for marinas, on AWS Amplify Gen 3 (`amplify.jsonc`, `aws amplify
 - Local stack: `aws amplifygen3 local run`. The database tests need it running.
 - Before each commit: `npm test`, `npm run test:db`, `npm run typecheck`, `npm run lint`.
 - Deploy: `aws amplifygen3 deploy --env preview`, then `--env production` once approved.
+- The app's AWS permissions: `infra/app-role.json`, applied with `infra/app-role.sh <environment>`. Run it for every new environment: Amplify creates each one with a much wider role.
 
 ## Easy to get wrong
 - Rules live in Postgres. Browsers cannot write to tables: every change goes through a function that checks it again, with a test in `tests/db/`.
