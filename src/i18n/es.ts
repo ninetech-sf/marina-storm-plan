@@ -273,7 +273,7 @@ export const es: Dict = {
     linkTitle: "Envíalo a la cuadrilla",
     linkText: "Un link con los movimientos aprobados, en orden. La cuadrilla marca cada bote desde el celular, con o sin señal, y el mapa se actualiza.",
     create: "Crear el link de la cuadrilla", open: "Abrir página de la cuadrilla", turnOff: "Desactivar el link",
-    turnOffConfirm: "¿Desactivar este link? Los teléfonos que lo tienen dejarán de funcionar hasta que envíes uno nuevo.",
+    turnOffConfirm: "¿Desactivar este link? Dejará de abrirse en los teléfonos que lo tienen. Tendrás que enviar uno nuevo.",
     message: (marina: string, link: string) => `${marina}: estos son los botes por mover para la tormenta. Ábrelo una vez mientras tengas señal y también funcionará sin ella: ${link}`,
   },
   tasks: {

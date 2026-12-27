@@ -276,7 +276,7 @@ export const en = {
     linkTitle: "Send it to the dock crew",
     linkText: "One link with the approved moves in order. The crew marks each boat from a phone, with or without signal, and the map updates.",
     create: "Create the crew link", open: "Open crew page", turnOff: "Turn off the link",
-    turnOffConfirm: "Turn off this link? Phones that have it will stop working until you send a new one.",
+    turnOffConfirm: "Turn off this link? It will stop opening on the phones that have it. You will need to send a new one.",
     message: (marina: string, link: string) => `${marina}: these are the boats to move for the storm. Open it once while you have signal and it will also work without it: ${link}`,
   },
   tasks: {
